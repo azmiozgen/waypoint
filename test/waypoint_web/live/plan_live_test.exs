@@ -130,6 +130,45 @@ defmodule WaypointWeb.PlanLiveTest do
     assert has_element?(view, "#next-step", "Routes like Flask, types like dataclasses")
   end
 
+  describe "target date" do
+    test "the first plan's estimate becomes the target", %{conn: conn} do
+      profile = profile_fixture(%{goal_template: "devops"})
+      {:ok, view, _html} = live(conn, ~p"/profiles/#{profile}")
+      render_async(view)
+
+      assert Waypoint.Profiles.get_profile!(profile.id).target_finish_on
+      assert has_element?(view, "#pace", "On track")
+    end
+
+    test "late: keeping the date raises the weekly time", %{conn: conn} do
+      profile = late_profile()
+      {:ok, view, _html} = live(conn, ~p"/profiles/#{profile}")
+      render_async(view)
+
+      assert has_element?(view, "#pace", "past your target")
+
+      view |> element("#keep-date") |> render_click()
+
+      assert Waypoint.Profiles.get_profile!(profile.id).weekly_minutes > 300
+      assert has_element?(view, "#pace", "On track")
+    end
+
+    test "late: moving the date accepts the new estimate", %{conn: conn} do
+      profile = late_profile()
+      {:ok, view, _html} = live(conn, ~p"/profiles/#{profile}")
+      render_async(view)
+
+      view |> element("#move-date") |> render_click()
+
+      assert has_element?(view, "#pace", "On track")
+      assert Waypoint.Profiles.get_profile!(profile.id).weekly_minutes == 300
+    end
+  end
+
+  defp late_profile do
+    profile_fixture(%{goal_template: "devops", target_finish_on: Date.add(Date.utc_today(), 60)})
+  end
+
   describe "coach" do
     setup %{conn: conn} do
       profile = profile_fixture(%{goal_template: "backend-elixir"}, [{"Python", 4}])

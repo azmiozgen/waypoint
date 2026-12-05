@@ -83,12 +83,14 @@ defmodule WaypointWeb.PlanLive.Show do
     graph = Skills.graph()
     analysis = Gaps.for_profile(profile, graph)
     progress = Paths.progress(path, profile)
+    {:ok, profile} = Profiles.adopt_target_finish(profile, progress.eta)
 
     socket
     |> assign(:profile, profile)
     |> assign(:path, path)
     |> assign(:analysis, analysis)
     |> assign(:progress, progress)
+    |> assign(:pace, Paths.pace(progress, profile))
     |> assign(:coach_suggestions, coach_suggestions(analysis, progress, path, graph))
     |> assign(:removed, Enum.filter(profile.requirements, & &1.removed))
     |> assign(:show_changes, changed?)
@@ -342,6 +344,32 @@ defmodule WaypointWeb.PlanLive.Show do
     end
   end
 
+  def handle_event("keep_date", _params, socket) do
+    %{profile: profile, pace: pace} = socket.assigns
+
+    with %{weekly_minutes_needed: minutes} when is_integer(minutes) <- pace,
+         {:ok, profile} <- Profiles.update_profile(profile, %{weekly_minutes: minutes}) do
+      {:noreply,
+       socket
+       |> refresh(profile, "weekly time raised to keep the date")
+       |> put_flash(
+         :info,
+         "Weekly time set to #{duration(minutes)} to finish by #{date(pace.target)}."
+       )}
+    else
+      _ -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("move_date", _params, socket) do
+    %{profile: profile, pace: pace} = socket.assigns
+
+    case Profiles.update_profile(profile, %{target_finish_on: pace.eta}) do
+      {:ok, profile} -> {:noreply, refresh(socket, profile, "target date moved")}
+      {:error, _changeset} -> {:noreply, socket}
+    end
+  end
+
   def handle_event("unfocus", %{"skill-id" => skill_id}, socket) do
     {:ok, profile} = Profiles.unfocus(socket.assigns.profile, String.to_integer(skill_id))
     {:noreply, refresh(socket, profile, "a skill no longer goes first")}
@@ -453,6 +481,7 @@ defmodule WaypointWeb.PlanLive.Show do
           </p>
         </div>
         <progress class="progress progress-primary mt-3 w-full" value={@progress.percent} max="100" />
+        <.pace_note pace={@pace} />
       </section>
 
       <.change_summary

@@ -7,7 +7,7 @@ defmodule Waypoint.Paths do
   import Ecto.Query, warn: false
 
   alias Waypoint.{Gaps, Profiles, Repo, Skills}
-  alias Waypoint.Paths.{LearningPath, Planner, Progress, Step}
+  alias Waypoint.Paths.{LearningPath, Pace, Planner, Progress, Step}
   alias Waypoint.Profiles.Profile
 
   @doc "The profile's current path with steps (and their skills) in order, or `nil`."
@@ -25,6 +25,12 @@ defmodule Waypoint.Paths do
   @spec progress(LearningPath.t(), Profile.t()) :: Progress.t()
   def progress(%LearningPath{} = path, %Profile{weekly_minutes: weekly_minutes}) do
     Progress.compute(path, weekly_minutes)
+  end
+
+  @doc "Whether the developer will finish by their target date at their weekly time."
+  @spec pace(Progress.t(), Profile.t(), Date.t()) :: Pace.t()
+  def pace(%Progress{} = progress, %Profile{} = profile, today \\ Date.utc_today()) do
+    Pace.compute(progress, profile.target_finish_on, today)
   end
 
   @doc """

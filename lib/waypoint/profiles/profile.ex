@@ -19,6 +19,7 @@ defmodule Waypoint.Profiles.Profile do
     field :goal_kind, :string, default: "role"
     field :goal_text, :string
     field :goal_template, :string
+    field :target_finish_on, :date
     # Set through `Waypoint.Profiles.set_focus/2`, never cast from user params.
     field :focus_skill_ids, {:array, :integer}, default: []
 
@@ -40,7 +41,8 @@ defmodule Waypoint.Profiles.Profile do
       :weekly_minutes,
       :goal_kind,
       :goal_text,
-      :goal_template
+      :goal_template,
+      :target_finish_on
     ])
     |> update_change(:goal_text, &String.trim/1)
     |> validate_required([:name, :goal_kind, :weekly_minutes])

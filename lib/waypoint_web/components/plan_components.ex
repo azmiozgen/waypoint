@@ -124,6 +124,49 @@ defmodule WaypointWeb.PlanComponents do
     """
   end
 
+  @doc "Late, on track or ahead of the developer's target date, with ways to act on it."
+  attr :pace, Waypoint.Paths.Pace, required: true
+
+  def pace_note(%{pace: %{status: :no_target}} = assigns), do: ~H""
+
+  def pace_note(assigns) do
+    ~H"""
+    <div id="pace" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+      <%= case @pace.status do %>
+        <% :late -> %>
+          <span class="flex items-center gap-1 text-warning">
+            <.icon name="hero-clock-micro" class="size-4" />
+            {weeks(@pace.days_off)} past your target of {date(@pace.target)}
+          </span>
+          <button
+            :if={@pace.weekly_minutes_needed}
+            id="keep-date"
+            type="button"
+            phx-click="keep_date"
+            class="btn btn-xs btn-warning"
+          >
+            Keep the date: {duration(@pace.weekly_minutes_needed)} a week
+          </button>
+          <button id="move-date" type="button" phx-click="move_date" class="btn btn-xs btn-ghost">
+            Move the date to {date(@pace.eta)}
+          </button>
+        <% :ahead -> %>
+          <span class="flex items-center gap-1 text-success">
+            <.icon name="hero-bolt-micro" class="size-4" />
+            {weeks(-@pace.days_off)} ahead of your target of {date(@pace.target)}
+          </span>
+        <% :on_track -> %>
+          <span class="flex items-center gap-1 text-success">
+            <.icon name="hero-check-micro" class="size-4" /> On track for {date(@pace.target)}
+          </span>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp weeks(days) when days < 14, do: "#{days} days"
+  defp weeks(days), do: "#{round(days / 7)} weeks"
+
   @doc "What changed in the latest rebuild of the path."
   attr :summary, :map, required: true
   attr :weekly_minutes, :integer, required: true

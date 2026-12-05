@@ -66,6 +66,11 @@ defmodule WaypointWeb.ProfileLive.Form do
               min="20"
               step="10"
             />
+            <.input
+              field={@form[:target_finish_on]}
+              type="date"
+              label="Finish by (optional; set from your first plan otherwise)"
+            />
           </div>
 
           <.input

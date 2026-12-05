@@ -25,7 +25,7 @@ Open http://localhost:4000 and click **Try the demo profile** (a Python data sci
 moving to backend work in Elixir), or create your own profile.
 
 ```sh
-mix test        # 116 tests, no network: the LLM is mocked
+mix test        # 124 tests, no network: the LLM is mocked
 mix precommit   # compile with warnings as errors, format, test
 ```
 
@@ -56,6 +56,10 @@ browser live-reload.
   proposes changes as buttons. Nothing changes until you apply one; then the path is
   rebuilt as a new version that says what changed. Offline, the coach reads the same
   requests from keywords and says it did. `Waypoint.Agent.Coach`
+- **Target date and pace.** Your first plan's finish estimate becomes your target
+  (editable). When a missed week or a bigger goal pushes the estimate past it, the page
+  says how far, and offers to keep the date (the weekly time that would) or move it.
+  `Waypoint.Paths.Pace`
 
 ## When the LLM fails
 

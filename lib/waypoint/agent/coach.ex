@@ -171,10 +171,12 @@ defmodule Waypoint.Agent.Coach do
       case path do
         %LearningPath{} = path ->
           progress = Paths.progress(path, profile)
+          pace = Paths.pace(progress, profile)
 
           "#{progress.done} of #{progress.total} steps done, " <>
             "#{div(progress.remaining_minutes, 60)} h left at " <>
-            "#{div(profile.weekly_minutes, 60)} h a week, finishing around #{progress.eta}"
+            "#{div(profile.weekly_minutes, 60)} h a week, finishing around #{progress.eta}; " <>
+            "target #{pace.target || "none"} (#{pace.status})"
 
         nil ->
           "no path yet"

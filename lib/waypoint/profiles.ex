@@ -123,6 +123,20 @@ defmodule Waypoint.Profiles do
     )
   end
 
+  ## Target date
+
+  @doc """
+  Sets the target finish date to `estimate` if the developer has none yet, so the first
+  real plan becomes the promise later plans are measured against.
+  """
+  @spec adopt_target_finish(Profile.t(), Date.t() | nil) :: {:ok, Profile.t()}
+  def adopt_target_finish(%Profile{target_finish_on: nil} = profile, %Date{} = estimate) do
+    {:ok, _} = profile |> Ecto.Changeset.change(target_finish_on: estimate) |> Repo.update()
+    {:ok, reload(profile)}
+  end
+
+  def adopt_target_finish(%Profile{} = profile, _estimate), do: {:ok, profile}
+
   ## Focus
 
   @doc """

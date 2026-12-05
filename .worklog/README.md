@@ -10,7 +10,7 @@ Decisions that shaped this solution, and why. Each has an ID (`D1`, `D2`, ...); 
 | Interface (API, CLI, UI, other) | Web UI (LiveView) + JSON API |
 | Coding agent(s) and model(s) | Claude Code, Claude Opus 5.5 |
 | LLM used in the agent feature | Anthropic Claude via the Messages API |
-| Extensions built, if any | Coach chat that argues about the path and proposes changes you apply (D13) |
+| Extensions built, if any | Coach chat that argues about the path and proposes changes you apply (D13); target date with pace check and "keep the date / move the date" (D14) |
 
 ## Decisions
 
@@ -154,6 +154,17 @@ Decisions that shaped this solution, and why. Each has an ID (`D1`, `D2`, ...); 
 - **Choice:** `Waypoint.Agent.Coach` returns a reply plus up to three `Coach.Change`s (focus, unfocus, set_skill_level, add_to_goal, remove_from_goal, set_target). Each maps onto an existing context function, so applying one rebuilds the path as a new version with a "what changed" summary. "Focus" is new planner support: a focused skill's steps and everything they depend on rank first, prerequisites still before. Offline, `Coach.Offline` reads the same intents from keywords. The prompt carries the gaps, the next 15 steps with minutes, pace and ETA, and the last six turns.
 - **Why:** the model can do what rules can't (push back on "Phoenix before Elixir", ask before changing on a question), while the planner stays the only thing that orders steps. Trade-off: the conversation lives in the page, not the database; reloading starts a new one.
 - **Agent's role:** built it test-first against Mox, then ran live conversations: it fixed the coach claiming "Done" before anything was applied, and added time to the prompt after a "how long?" answer came back in steps instead of hours. It also found a D10 edit that had silently not applied (custom skills invisible to the offline matcher), now covered by `Graph.mentioned/2` tests.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
+### D14. Extension: pace against a target date, not against a past rate
+
+- **When:** day 2 · **Area:** progress check / extension
+- **Context:** "what if I miss a week?" needs a reference point. The first version compared finished work with weeks-since-start × weekly time; its own test showed the flaw: raising the weekly time to catch up raised what you "should" have done, so catching up made you further behind.
+- **Options considered:** store the rate history; reset the baseline on every change; compare the live finish estimate with a target date.
+- **Choice:** profiles get `target_finish_on`, adopted from the first non-empty plan's estimate (editable). `Waypoint.Paths.Pace` compares the estimate with it: late (more than a week), on track, or ahead (more than two weeks). Late offers "keep the date" (the weekly time that finishes by then, rounded up to 15 minutes) or "move the date". The coach's prompt carries the verdict.
+- **Why:** nothing is judged retroactively; a missed week, an added skill or a dropped one simply moves the estimate, which is exactly the "what happens if the path changes" question. Trade-off: no history of past rates.
+- **Agent's role:** built the rate-based version first; the LiveView test for "catch up" failed, the agent traced it to the design rather than the test and replaced it before committing.
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
