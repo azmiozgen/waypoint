@@ -25,7 +25,12 @@ defmodule WaypointWeb.CoachComponents do
         <span class="text-xs text-base-content/60">argue with your path</span>
       </div>
 
-      <ol id="coach-messages" phx-update="stream" class="mt-3 max-h-96 space-y-2 overflow-y-auto">
+      <ol
+        id="coach-messages"
+        phx-update="stream"
+        phx-hook=".FollowLatest"
+        class="mt-3 max-h-96 space-y-2 overflow-y-auto"
+      >
         <li id="coach-messages-empty" class="hidden text-sm text-base-content/60 only:block">
           Disagree with the order? Already know something? Tell the coach; nothing changes
           until you apply a suggestion.
@@ -34,6 +39,13 @@ defmodule WaypointWeb.CoachComponents do
           <.coach_message message={message} />
         </li>
       </ol>
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".FollowLatest">
+        // Keeps the newest message in view as the conversation outgrows the panel.
+        export default {
+          mounted() { this.el.scrollTop = this.el.scrollHeight },
+          updated() { this.el.scrollTo({top: this.el.scrollHeight, behavior: "smooth"}) }
+        }
+      </script>
 
       <p
         :if={@thinking}
