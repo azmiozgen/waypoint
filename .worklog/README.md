@@ -41,6 +41,26 @@ git log --oneline -- .worklog/README.md
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
+### D2. Keep Phoenix's generated AGENTS.md and add a thin CLAUDE.md plus a format hook
+
+- **When:** day 2
+- **Area:** agent setup
+- **Context:** I can't yet judge idiomatic Elixir myself, so the coding agent needs
+  framework rules it will actually follow, and formatting must never be a review topic.
+- **Options considered:** write my own Elixir style guide; rely on the agent's defaults;
+  keep the `AGENTS.md` that Phoenix 1.8 generates (maintained by the Phoenix team) and
+  layer project rules on top.
+- **Choice:** `CLAUDE.md` imports `AGENTS.md` and adds project rules (fallback-first LLM,
+  no secrets, worklog trailers). A `PostToolUse` hook runs `mix format` on every `.ex`,
+  `.exs` and `.heex` file the agent edits; `mix precommit` runs before each commit.
+- **Why:** framework authors know the idioms better than I do on day 2. The hook makes
+  formatting deterministic instead of something the agent has to remember. Trade-off: one
+  `mix format` per edit costs about a second.
+- **Agent's role:** the agent proposed the split and wrote the hook; I tested it on a
+  deliberately misformatted file before committing.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._
