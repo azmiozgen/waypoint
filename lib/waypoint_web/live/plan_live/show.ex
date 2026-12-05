@@ -675,26 +675,29 @@ defmodule WaypointWeb.PlanLive.Show do
             <span class="w-40 truncate text-sm font-medium">{item.skill_name}</span>
             <.level_dots level={item.current_level} target={item.target_level} />
             <.source_badge source={item.source} />
-            <span class="flex-1 truncate text-xs text-base-content/60">
-              <%= cond do %>
-                <% item.source == "prerequisite" -> %>
-                  needed for {Enum.join(item.required_by, ", ")}
-                <% item.rationale -> %>
-                  {item.rationale}
-                <% true -> %>
-              <% end %>
-            </span>
+            <span class="flex-1" />
             <span class="text-xs text-base-content/60">{duration(item.minutes)}</span>
             <button
               type="button"
               phx-click="remove_gap"
               phx-value-skill-id={item.skill_id}
-              class="opacity-0 transition group-hover:opacity-100"
+              class="opacity-0 transition group-hover:opacity-100 focus:opacity-100"
               aria-label={"Remove #{item.skill_name} from the goal"}
             >
               <.icon name="hero-x-mark-micro" class="size-4 text-base-content/50" />
             </button>
           </div>
+          <p
+            :if={item.source == "prerequisite" or item.rationale}
+            id={"gap-#{item.skill_id}-why"}
+            class="mt-0.5 ml-40 pl-3 text-xs text-base-content/60"
+          >
+            <%= if item.source == "prerequisite" do %>
+              Needed for {Enum.join(item.required_by, ", ")}.
+            <% else %>
+              {item.rationale}
+            <% end %>
+          </p>
           <p :if={item.transfer} class="ml-40 pl-3 text-xs text-success">
             <.icon name="hero-bolt-micro" class="size-3" />
             {round(item.transfer.discount * 100)}% quicker: {item.transfer.reason}
