@@ -145,7 +145,11 @@ defmodule Waypoint.LLM.AnthropicTest do
     Application.put_env(
       :waypoint,
       Anthropic,
-      Keyword.put(config, :req_options, plug: {Req.Test, Anthropic}, retry_delay: fn _ -> 0 end)
+      Keyword.put(config, :req_options,
+        plug: {Req.Test, Anthropic},
+        retry_delay: fn _ -> 0 end,
+        retry_log_level: false
+      )
     )
 
     on_exit(fn -> Application.put_env(:waypoint, Anthropic, config) end)
