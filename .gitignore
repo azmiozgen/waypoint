@@ -43,3 +43,6 @@ npm-debug.log
 # Local secrets (never commit)
 .env
 .env.*
+
+# Extra terms for .worklog/scrub_sessions.py (personal, never commit)
+.worklog/scrub-terms.local

@@ -1,0 +1,1 @@
+{"agentType": "web-fetch", "isBuiltIn": true, "spawnMode": "dontAsk", "description": "Structured outputs schema limits", "toolUseId": "toolu_01JjBbqCcZy6ArsXu8CpGS2N", "spawnDepth": 1, "requestShape": "foreground", "requestNonInteractive": false, "model": "claude-haiku-5-5", "modelNotNamed": true, "pickedEffortModel": "claude-opus-5-5", "finished": true}
