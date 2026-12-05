@@ -135,7 +135,7 @@ defmodule Waypoint.Agent.GoalInterpreter do
     skills =
       graph.skills
       |> Map.values()
-      |> Enum.reject(& &1.custom)
+      |> Enum.filter(&(not &1.custom or &1.name in Catalog.extra_skills()))
       |> Enum.map_join(", ", & &1.name)
 
     """

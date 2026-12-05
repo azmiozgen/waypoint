@@ -14,6 +14,15 @@ defmodule Waypoint.SkillsTest do
       assert unknown == []
     end
 
+    test "extra skills are seeded as custom skills, not passed off as graph skills" do
+      graph = Skills.graph()
+
+      for name <- Catalog.extra_skills() do
+        assert {:ok, id} = Graph.lookup(graph, name)
+        assert Graph.skill!(graph, id).custom
+      end
+    end
+
     test "prerequisites contain no cycles" do
       prerequisites = Catalog.prerequisite_map()
 
@@ -41,7 +50,7 @@ defmodule Waypoint.SkillsTest do
       assert {:ok, ^id} = Graph.lookup(graph, "  postgresql ")
       assert {:ok, ^id} = Graph.lookup(graph, "postgres")
       assert {:ok, _} = Graph.lookup(graph, "k8s")
-      assert :error = Graph.lookup(graph, "Elixir")
+      assert :error = Graph.lookup(graph, "Haskell")
     end
   end
 
@@ -79,10 +88,10 @@ defmodule Waypoint.SkillsTest do
     end
 
     test "creates skills that are not in the graph as custom" do
-      assert {:ok, %{name: "Elixir", custom: true} = elixir} =
-               Skills.find_or_create_skill(" Elixir ")
+      assert {:ok, %{name: "Haskell", custom: true} = haskell} =
+               Skills.find_or_create_skill(" Haskell ")
 
-      assert {:ok, ^elixir} = Skills.find_or_create_skill("elixir")
+      assert {:ok, ^haskell} = Skills.find_or_create_skill("haskell")
     end
   end
 

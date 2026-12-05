@@ -23,6 +23,7 @@ defmodule Waypoint.Skills.Catalog do
   @aliases @catalog["aliases"]
   @prerequisites @catalog["prerequisites"]
   @families @catalog["families"]
+  @extra_skills @catalog["extra_skills"]
 
   @goals Enum.map(@catalog["goals"], fn goal ->
            %GoalTemplate{
@@ -79,6 +80,13 @@ defmodule Waypoint.Skills.Catalog do
   @spec goal(String.t() | nil) :: GoalTemplate.t() | nil
   def goal(nil), do: nil
   def goal(slug), do: Enum.find(@goals, &(&1.slug == slug))
+
+  @doc """
+  Skills the Proxify graph lacks but the catalog's goals need (Elixir, Phoenix, Rust).
+  They are seeded as custom skills.
+  """
+  @spec extra_skills() :: [String.t()]
+  def extra_skills, do: @extra_skills
 
   @doc "Every skill name the catalog mentions, for validation against the graph."
   @spec referenced_names() :: [String.t()]

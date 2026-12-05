@@ -17,13 +17,24 @@ defmodule WaypointWeb.Router do
   scope "/", WaypointWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", ProfileLive.Index, :index
+    live "/profiles/new", ProfileLive.Form, :new
+    live "/profiles/:id/edit", ProfileLive.Form, :edit
+    live "/profiles/:id", PlanLive.Show, :show
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", WaypointWeb do
-  #   pipe_through :api
-  # end
+  scope "/api", WaypointWeb.API do
+    pipe_through :api
+
+    get "/skills", SkillController, :index
+    resources "/profiles", ProfileController, only: [:index, :show, :create]
+    put "/profiles/:id/skills", ProfileController, :put_skill
+    post "/profiles/:id/requirements", ProfileController, :add_requirement
+    get "/profiles/:id/gaps", ProfileController, :gaps
+    get "/profiles/:id/path", ProfileController, :path
+    post "/profiles/:id/interpret", ProfileController, :interpret
+    patch "/steps/:id", StepController, :update
+  end
 
   # Enable LiveDashboard in development
   if Application.compile_env(:waypoint, :dev_routes) do

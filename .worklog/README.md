@@ -188,6 +188,50 @@ git log --oneline -- .worklog/README.md
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
+### D9. One LiveView plan page; agent work runs with start_async, outages on a switch
+
+- **When:** day 2
+- **Area:** interface
+- **Context:** the video has three minutes to show five capabilities, and the agent's
+  failure handling has to be visible, not just claimed.
+- **Options considered:** a wizard (profile → gap → path pages); a single plan page with
+  all five capabilities; an API plus a thin client.
+- **Choice:** one plan page (skills, goal, gap, path with next step, "what changed",
+  agent activity), a profile form, a one-click demo profile, and a JSON API with the same
+  operations. Goal interpretation and step tailoring run with `start_async/3`; the
+  deterministic gap and path render first. An outage switch on the page (hang, HTTP 529,
+  malformed JSON) drives `Waypoint.LLM.Faults`, and the activity log shows each run's
+  latency, tokens and fallback reason, live over PubSub.
+- **Why:** everything the judges need is on one screen, and a failure can be shown on
+  demand in seconds. Trade-off: a dense page; the step list scrolls inside its panel.
+- **Agent's role:** the agent built the views and tests, then rendered the pages in
+  headless Chrome to check them. That review moved the gap above the path and found the
+  offline-matching problem in D10.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
+### D10. Make the offline fallback good enough to demo
+
+- **When:** day 2
+- **Area:** agent feature / data
+- **Context:** a screenshot with no API key showed an Elixir goal matched offline to the
+  Node.js backend template: "backend" tied, and Elixir and Phoenix are not in the
+  Proxify graph, so the matcher couldn't see them.
+- **Options considered:** accept a weak fallback ("it's only a fallback"); call a second
+  LLM provider; improve the offline matcher and the catalog.
+- **Choice:** the catalog declares a few extra skills (Elixir, Phoenix, Rust), seeded as
+  custom skills so they're never passed off as Proxify's. Add an Elixir/Phoenix template.
+  Templates need a keyword hit, then score double for each of their skills named in the
+  goal.
+- **Why:** judges score how the feature behaves when the LLM fails; a fallback that
+  picks the wrong stack fails that test while technically "working". Trade-off: the
+  catalog now carries skills beyond the given graph, clearly marked custom.
+- **Agent's role:** the agent found the problem in its own screenshot, proposed the fix,
+  and added regression tests (Elixir goal → Elixir template; "go deeper into SQL" →
+  no role template).
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._

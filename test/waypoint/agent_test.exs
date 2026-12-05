@@ -1,6 +1,8 @@
 defmodule Waypoint.AgentTest do
   use Waypoint.DataCase
 
+  @moduletag :capture_log
+
   import Mox
   import Waypoint.ProfilesFixtures
 

@@ -6,7 +6,7 @@ defmodule Waypoint.Skills do
   import Ecto.Query, warn: false
 
   alias Waypoint.Repo
-  alias Waypoint.Skills.{Graph, Skill}
+  alias Waypoint.Skills.{Catalog, Graph, Skill}
 
   @graph_file "data/skills.json"
 
@@ -37,8 +37,8 @@ defmodule Waypoint.Skills do
   end
 
   @doc """
-  Loads `priv/data/skills.json` into the database, keeping the graph's own IDs.
-  Idempotent: skills that already exist are left alone.
+  Loads `priv/data/skills.json` into the database, keeping the graph's own IDs, plus
+  the catalog's extra skills as custom skills. Idempotent: existing skills are left alone.
   """
   @spec seed_graph!() :: non_neg_integer()
   def seed_graph! do
@@ -73,6 +73,8 @@ defmodule Waypoint.Skills do
 
         inserted
       end)
+
+    for name <- Catalog.extra_skills(), do: {:ok, _} = find_or_create_skill(name)
 
     inserted
   end

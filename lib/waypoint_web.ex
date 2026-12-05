@@ -86,6 +86,7 @@ defmodule WaypointWeb do
       import Phoenix.HTML
       # Core UI components
       import WaypointWeb.CoreComponents
+      import WaypointWeb.PlanComponents
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

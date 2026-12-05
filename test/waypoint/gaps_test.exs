@@ -75,4 +75,16 @@ defmodule Waypoint.GapsTest do
     refute "Docker" in names
     assert "Kubernetes" in names
   end
+
+  test "an excluded prerequisite stays out until restored" do
+    profile = profile_fixture(%{goal_template: "devops"})
+    linux = Enum.find(Gaps.for_profile(profile).gaps, &(&1.skill_name == "Linux"))
+
+    {:ok, profile} = Profiles.exclude_skill(profile, linux.skill_id)
+    refute "Linux" in Enum.map(Gaps.for_profile(profile).gaps, & &1.skill_name)
+
+    exclusion = Enum.find(profile.requirements, &(&1.skill_id == linux.skill_id))
+    {:ok, profile} = Profiles.restore_requirement(profile, exclusion.id)
+    assert "Linux" in Enum.map(Gaps.for_profile(profile).gaps, & &1.skill_name)
+  end
 end

@@ -1,6 +1,8 @@
 defmodule Waypoint.Agent.GoalInterpreterTest do
   use Waypoint.DataCase
 
+  @moduletag :capture_log
+
   import Mox
   import Waypoint.ProfilesFixtures
 
@@ -85,6 +87,17 @@ defmodule Waypoint.Agent.GoalInterpreterTest do
       assert result.summary =~ "DevOps engineer"
       assert "Terraform" in names
       assert "Kubernetes" in names
+    end
+
+    test "an Elixir goal matches the Elixir template, not another backend" do
+      result =
+        GoalMatcher.match(
+          "Move to backend development in Elixir with Phoenix and PostgreSQL",
+          Skills.graph()
+        )
+
+      assert result.summary =~ "Elixir / Phoenix"
+      assert "Phoenix" in Enum.map(result.requirements, & &1.name)
     end
 
     test "does not mistake ordinary words for short aliases" do

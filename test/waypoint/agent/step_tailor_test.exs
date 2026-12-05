@@ -1,6 +1,8 @@
 defmodule Waypoint.Agent.StepTailorTest do
   use Waypoint.DataCase
 
+  @moduletag :capture_log
+
   import Mox
   import Waypoint.ProfilesFixtures
 

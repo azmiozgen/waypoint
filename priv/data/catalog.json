@@ -1,4 +1,5 @@
 {
+  "extra_skills": ["Elixir", "Phoenix", "Rust"],
   "effort": {
     "hours_per_level": {"1": 2, "2": 6, "3": 14, "4": 30, "5": 60},
     "multipliers": {
@@ -8,7 +9,7 @@
       "GitHub Actions": 0.6, "SQLite": 0.5, "Figma": 0.7, "jQuery": 0.5,
       "Kubernetes": 1.6, "Machine Learning": 2.0, "Data Engineering": 1.5,
       "AI Engineering": 1.3, "C++": 1.8, "Microservices": 1.4, "Terraform": 1.2,
-      "Spring Boot": 1.2, "AWS": 1.4, "Azure": 1.4, "Google Cloud": 1.4
+      "Spring Boot": 1.2, "Elixir": 1.2, "Rust": 1.6, "AWS": 1.4, "Azure": 1.4, "Google Cloud": 1.4
     }
   },
   "aliases": {
@@ -19,7 +20,7 @@
     "csharp": "C#", "dotnet": ".NET", "tailwindcss": "Tailwind", "llm": "AI Engineering",
     "llms": "AI Engineering", "openai": "OpenAI API", "ci/cd": "GitHub Actions",
     "rest": "REST API", "sql server": "MSSQL", "power bi": "Microsoft Power BI",
-    "springboot": "Spring Boot", "shell": "Bash", "mongo": "MongoDB", "golang": "Golang"
+    "springboot": "Spring Boot", "liveview": "Phoenix", "phoenix framework": "Phoenix", "shell": "Bash", "mongo": "MongoDB", "golang": "Golang"
   },
   "prerequisites": {
     "TypeScript": ["JavaScript"],
@@ -78,11 +79,13 @@
     "Laravel": ["PHP"],
     "WordPress": ["PHP"],
     "Microsoft Power BI": ["Data Analytics"],
-    "Grafana": ["Linux"]
+    "Grafana": ["Linux"],
+    "Phoenix": ["Elixir", "HTML"]
   },
   "families": {
     "programming languages": [
-      "Python", "JavaScript", "Java", "PHP", "C#", "C++", "Dart", "Kotlin", "Golang"
+      "Python", "JavaScript", "Java", "PHP", "C#", "C++", "Dart", "Kotlin", "Golang",
+      "Elixir", "Rust"
     ],
     "SQL databases": ["PostgreSQL", "MySQL", "MSSQL", "Oracle", "SQLite"],
     "frontend frameworks": ["React.js", "Vue.js", "Angular", "jQuery"],
@@ -116,6 +119,16 @@
       "requirements": {
         "Python": 4, "FastAPI": 3, "Django": 3, "REST API": 4, "PostgreSQL": 3,
         "Redis": 2, "Docker": 3, "Git": 3, "Linux": 3
+      }
+    },
+    {
+      "slug": "backend-elixir",
+      "title": "Backend engineer (Elixir / Phoenix)",
+      "kind": "stack",
+      "keywords": ["elixir", "phoenix", "liveview", "beam", "otp", "realtime", "backend"],
+      "requirements": {
+        "Elixir": 4, "Phoenix": 3, "PostgreSQL": 3, "REST API": 3, "Docker": 2,
+        "Git": 3, "Linux": 2
       }
     },
     {

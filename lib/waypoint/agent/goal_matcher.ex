@@ -42,10 +42,28 @@ defmodule Waypoint.Agent.GoalMatcher do
 
   defp best_template(text) do
     Catalog.goals()
-    |> Enum.map(fn goal -> {goal, Enum.count(goal.keywords, &mentions?(text, &1))} end)
+    |> Enum.map(fn goal -> {goal, score(goal, text)} end)
     |> Enum.filter(fn {_goal, score} -> score > 0 end)
     |> Enum.max_by(fn {_goal, score} -> score end, fn -> {nil, 0} end)
     |> elem(0)
+  end
+
+  # A template needs at least one of its keywords. Its skills named outright then count
+  # double, so "Elixir and PostgreSQL" beats a template that only shares "backend", and
+  # naming one skill ("go deeper into SQL") doesn't drag in a whole role.
+  defp score(goal, text) do
+    case Enum.count(goal.keywords, &mentions?(text, &1)) do
+      0 ->
+        0
+
+      keyword_hits ->
+        skill_hits =
+          Enum.count(goal.requirements, fn {name, _level} ->
+            mentions?(text, String.downcase(name))
+          end)
+
+        keyword_hits + 2 * skill_hits
+    end
   end
 
   defp mentioned_skills(text, graph) do

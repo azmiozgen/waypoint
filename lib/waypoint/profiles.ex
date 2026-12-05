@@ -9,7 +9,7 @@ defmodule Waypoint.Profiles do
   alias Waypoint.Repo
   alias Waypoint.Profiles.{Profile, ProfileSkill, Requirement}
   alias Waypoint.Skills
-  alias Waypoint.Skills.{Catalog, Graph}
+  alias Waypoint.Skills.Catalog
 
   @preloads [skills: :skill, requirements: :skill]
 
@@ -65,12 +65,10 @@ defmodule Waypoint.Profiles do
   defp maybe_apply_template(%Profile{goal_template: nil} = profile, _), do: {:ok, reload(profile)}
 
   defp maybe_apply_template(%Profile{goal_template: slug} = profile, _previous) do
-    graph = Skills.graph()
-
     requirements =
       for {name, level} <- Catalog.goal(slug).requirements,
-          {:ok, skill_id} <- [Graph.lookup(graph, name)] do
-        %{skill_id: skill_id, target_level: level, rationale: nil}
+          {:ok, skill} <- [Skills.find_or_create_skill(name)] do
+        %{skill_id: skill.id, target_level: level, rationale: nil}
       end
 
     replace_goal_requirements(profile, "template", requirements)
@@ -213,12 +211,32 @@ defmodule Waypoint.Profiles do
     {:ok, reload(profile)}
   end
 
+  @doc """
+  Brings a removed requirement back. A skill that was only excluded (see
+  `exclude_skill/2`) simply stops being excluded.
+  """
   @spec restore_requirement(Profile.t(), pos_integer()) :: {:ok, Profile.t()}
   def restore_requirement(%Profile{} = profile, requirement_id) do
-    Requirement
-    |> Repo.get_by!(id: requirement_id, profile_id: profile.id)
-    |> Ecto.Changeset.change(removed: false)
-    |> Repo.update!()
+    case Repo.get_by!(Requirement, id: requirement_id, profile_id: profile.id) do
+      %Requirement{source: "user", removed: true} = exclusion -> Repo.delete!(exclusion)
+      requirement -> requirement |> Ecto.Changeset.change(removed: false) |> Repo.update!()
+    end
+
+    {:ok, reload(profile)}
+  end
+
+  @doc """
+  Keeps a skill out of the gap even when another skill lists it as a prerequisite
+  (for example, the developer learns Docker at work and doesn't want it on the path).
+  """
+  @spec exclude_skill(Profile.t(), pos_integer()) :: {:ok, Profile.t()}
+  def exclude_skill(%Profile{} = profile, skill_id) do
+    %Requirement{profile_id: profile.id, skill_id: skill_id}
+    |> Requirement.changeset(%{target_level: 1, source: "user", removed: true})
+    |> Repo.insert!(
+      on_conflict: [set: [removed: true, updated_at: DateTime.utc_now(:second)]],
+      conflict_target: [:profile_id, :skill_id]
+    )
 
     {:ok, reload(profile)}
   end
