@@ -10,7 +10,7 @@ defmodule Waypoint.Paths.PlannerTest do
     %{graph: graph, id: fn name -> elem(Graph.lookup(graph, name), 1) end}
   end
 
-  defp plan(graph, known, requirements) do
+  defp plan(graph, known, requirements, focus \\ []) do
     analysis =
       Gaps.analyze(
         graph,
@@ -20,7 +20,46 @@ defmodule Waypoint.Paths.PlannerTest do
         end)
       )
 
-    Planner.plan(graph, analysis)
+    Planner.plan(graph, analysis, focus)
+  end
+
+  describe "focus" do
+    test "a focused skill and what it needs come before everything else", %{graph: graph, id: id} do
+      steps =
+        plan(graph, %{}, [{id.("Python"), 3}, {id.("Kubernetes"), 3}], [id.("Kubernetes")])
+
+      first_python = Enum.find_index(steps, &(&1.skill_name == "Python"))
+      before_python = steps |> Enum.take(first_python) |> Enum.map(& &1.skill_name) |> Enum.uniq()
+
+      assert "Kubernetes" in before_python
+      assert Enum.all?(before_python, &(&1 in ["Kubernetes", "Docker", "Linux"]))
+      assert List.last(Enum.take(steps, first_python)).skill_name == "Kubernetes"
+    end
+
+    test "prerequisites still come first inside the focus", %{graph: graph, id: id} do
+      steps = plan(graph, %{}, [{id.("Kubernetes"), 3}], [id.("Kubernetes")])
+      order = steps |> Enum.map(& &1.skill_name) |> Enum.uniq()
+
+      assert index(order, "Docker") < index(order, "Kubernetes")
+    end
+
+    test "several focused skills keep the order given", %{graph: graph, id: id} do
+      requirements = [{id.("Python"), 2}, {id.("Git"), 2}, {id.("SQL"), 2}]
+
+      for focus <- [["SQL", "Git"], ["Git", "SQL"]] do
+        order =
+          plan(graph, %{}, requirements, Enum.map(focus, id))
+          |> Enum.map(& &1.skill_name)
+          |> Enum.uniq()
+
+        assert Enum.take(order, 2) == focus
+      end
+    end
+
+    test "focus on a skill outside the gap is ignored", %{graph: graph, id: id} do
+      requirements = [{id.("Python"), 2}]
+      assert plan(graph, %{}, requirements, [id.("Rust")]) == plan(graph, %{}, requirements)
+    end
   end
 
   test "every skill comes after its prerequisites", %{graph: graph, id: id} do

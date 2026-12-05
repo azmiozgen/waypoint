@@ -219,5 +219,6 @@ defmodule WaypointWeb.PlanComponents do
 
   defp purpose("interpret_goal"), do: "Interpret goal"
   defp purpose("tailor_steps"), do: "Tailor steps"
+  defp purpose("coach"), do: "Coach"
   defp purpose(other), do: other
 end

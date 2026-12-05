@@ -23,6 +23,17 @@ defmodule Waypoint.SkillsTest do
       end
     end
 
+    test "mentioned/2 finds skills by name or alias, in order of appearance" do
+      graph = Skills.graph()
+      names = &Enum.map(Graph.mentioned(graph, &1), fn id -> Graph.name(graph, id) end)
+
+      assert names.("I'd rather start with Elixir, then postgres and Docker") ==
+               ["Elixir", "PostgreSQL", "Docker"]
+
+      assert names.("it is good to go") == []
+      assert names.(nil) == []
+    end
+
     test "prerequisites contain no cycles" do
       prerequisites = Catalog.prerequisite_map()
 

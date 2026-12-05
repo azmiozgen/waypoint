@@ -3,15 +3,19 @@ defmodule WaypointWeb.PlanLive.Show do
   The plan page: skill profile, gap analysis, learning path, progress and the agent.
 
   The deterministic gap and path render immediately. Agent work (interpreting the goal,
-  tailoring the next steps) runs with `start_async/3`, so the page never waits on the
-  LLM, and its result, or the reason it fell back, appears when it arrives.
+  tailoring the next steps, answering the coach) runs with `start_async/3`, so the page
+  never waits on the LLM, and its result, or the reason it fell back, appears when it
+  arrives.
   """
   use WaypointWeb, :live_view
 
+  import WaypointWeb.CoachComponents
+
   alias Waypoint.{Agent, Gaps, LLM, Paths, Profiles, Skills}
-  alias Waypoint.Agent.{GoalInterpreter, Outcome, StepTailor}
+  alias Waypoint.Agent.{Coach, GoalInterpreter, Outcome, StepTailor}
+  alias Waypoint.Agent.Coach.Change
   alias Waypoint.LLM.{Error, Faults}
-  alias Waypoint.Skills.Catalog
+  alias Waypoint.Skills.{Catalog, Graph}
 
   @tailor_batch 4
 
@@ -40,6 +44,10 @@ defmodule WaypointWeb.PlanLive.Show do
           |> assign(interpreting: false, tailoring: false)
           |> assign(:skill_form, blank_form(:skill))
           |> assign(:requirement_form, blank_form(:requirement))
+          |> assign(coach_form: coach_form(), coach_thinking: false, coach_proposals: [])
+          # The last few turns, as text, for the coach's prompt; the stream renders them.
+          |> assign(:coach_history, [])
+          |> stream(:coach_messages, [])
           |> assign_agent_status()
           |> stream(:runs, Agent.recent_runs(profile.id))
           |> load(profile, "Path built")
@@ -59,6 +67,7 @@ defmodule WaypointWeb.PlanLive.Show do
   end
 
   defp blank_form(name), do: to_form(%{"name" => "", "level" => "3"}, as: name)
+  defp coach_form, do: to_form(%{"message" => ""}, as: :coach)
 
   defp needs_interpretation?(profile) do
     is_binary(profile.goal_text) and profile.goal_text != "" and is_nil(profile.goal_template) and
@@ -71,12 +80,16 @@ defmodule WaypointWeb.PlanLive.Show do
     {:ok, path} = Paths.rebuild_path(profile, reason)
     previous = socket.assigns.path
     changed? = previous != nil and previous.id != path.id
+    graph = Skills.graph()
+    analysis = Gaps.for_profile(profile, graph)
+    progress = Paths.progress(path, profile)
 
     socket
     |> assign(:profile, profile)
     |> assign(:path, path)
-    |> assign(:analysis, Gaps.for_profile(profile))
-    |> assign(:progress, Paths.progress(path, profile))
+    |> assign(:analysis, analysis)
+    |> assign(:progress, progress)
+    |> assign(:coach_suggestions, coach_suggestions(analysis, progress, path, graph))
     |> assign(:removed, Enum.filter(profile.requirements, & &1.removed))
     |> assign(:show_changes, changed?)
     |> stream(:steps, path.steps, reset: true)
@@ -152,6 +165,27 @@ defmodule WaypointWeb.PlanLive.Show do
 
   def handle_async(:tailor, {:exit, reason}, socket) do
     {:noreply, assign(socket, tailoring: false, tailor_outcome: crashed_outcome(0, reason))}
+  end
+
+  def handle_async(:coach, {:ok, %Outcome{} = outcome}, socket) do
+    proposals =
+      outcome.result.changes
+      |> Enum.with_index()
+      |> Enum.map(fn {change, index} -> %{index: index, change: change, applied: false} end)
+
+    {:noreply,
+     socket
+     |> assign(coach_thinking: false, coach_proposals: proposals)
+     |> add_coach_turn(:coach, outcome.result.reply, outcome.error)}
+  end
+
+  def handle_async(:coach, {:exit, reason}, socket) do
+    error = Error.new(:crashed, Exception.format_exit(reason))
+
+    {:noreply,
+     socket
+     |> assign(:coach_thinking, false)
+     |> add_coach_turn(:coach, "Something went wrong on my side. Try again?", error)}
   end
 
   defp crashed_outcome(result, reason) do
@@ -263,8 +297,114 @@ defmodule WaypointWeb.PlanLive.Show do
     {:noreply, assign_agent_status(socket)}
   end
 
+  def handle_event("coach_ask", %{"coach" => %{"message" => message}}, socket),
+    do: handle_event("coach_ask", %{"message" => message}, socket)
+
+  def handle_event("coach_ask", %{"message" => message}, socket) do
+    message = message |> String.trim() |> String.slice(0, 500)
+
+    if message == "" or socket.assigns.coach_thinking do
+      {:noreply, socket}
+    else
+      %{profile: profile, path: path, coach_history: history} = socket.assigns
+
+      {:noreply,
+       socket
+       |> assign(coach_thinking: true, coach_proposals: [], coach_form: coach_form())
+       |> add_coach_turn(:user, message, nil)
+       |> start_async(:coach, fn -> Coach.ask(profile, path, message, history) end)}
+    end
+  end
+
+  def handle_event("coach_apply", %{"index" => index}, socket) do
+    index = String.to_integer(index)
+
+    case Enum.find(socket.assigns.coach_proposals, &(&1.index == index and not &1.applied)) do
+      nil ->
+        {:noreply, socket}
+
+      %{change: change} ->
+        case Change.apply_to(change, socket.assigns.profile) do
+          {:ok, profile} ->
+            proposals =
+              Enum.map(socket.assigns.coach_proposals, fn proposal ->
+                if proposal.index == index, do: %{proposal | applied: true}, else: proposal
+              end)
+
+            {:noreply,
+             socket
+             |> assign(:coach_proposals, proposals)
+             |> refresh(profile, "coach: #{Change.describe(change)}")}
+
+          {:error, _changeset} ->
+            {:noreply, put_flash(socket, :error, "Couldn't apply that change")}
+        end
+    end
+  end
+
+  def handle_event("unfocus", %{"skill-id" => skill_id}, socket) do
+    {:ok, profile} = Profiles.unfocus(socket.assigns.profile, String.to_integer(skill_id))
+    {:noreply, refresh(socket, profile, "a skill no longer goes first")}
+  end
+
   def handle_event("dismiss_changes", _params, socket) do
     {:noreply, assign(socket, :show_changes, false)}
+  end
+
+  @coach_history_turns 6
+
+  defp add_coach_turn(socket, role, text, error) do
+    message = %{id: System.unique_integer([:positive]), role: role, text: text, error: error}
+
+    history =
+      Enum.take(
+        socket.assigns.coach_history ++ [%{role: role, text: text}],
+        -@coach_history_turns
+      )
+
+    socket
+    |> assign(:coach_history, history)
+    |> stream_insert(:coach_messages, message, dom_id: &"coach-message-#{&1.id}")
+  end
+
+  # Things to say that fit this path: pull forward the goal's deepest new skill (most
+  # prerequisites in the gap, then the longest wait), ask about the next step, claim a
+  # skill.
+  defp coach_suggestions(analysis, progress, path, graph) do
+    gap_ids = MapSet.new(analysis.gaps, & &1.skill_id)
+
+    first_step =
+      path.steps
+      |> Enum.with_index()
+      |> Enum.reverse()
+      |> Map.new(&{elem(&1, 0).skill_id, elem(&1, 1)})
+
+    depth = fn id ->
+      graph |> Graph.prerequisites(id) |> Enum.count(&MapSet.member?(gap_ids, &1))
+    end
+
+    main =
+      Enum.max_by(
+        analysis.gaps,
+        &{&1.target_level, &1.current_level == 0, depth.(&1.skill_id),
+         Map.get(first_step, &1.skill_id, -1)},
+        fn -> nil end
+      )
+
+    next = progress.next_step
+
+    [
+      main && "Start with #{main.skill_name}",
+      next && "Why is #{next.skill.name} next?",
+      next && next.skill.name != (main && main.skill_name) &&
+        "I already know #{next.skill.name} basics"
+    ]
+    |> Enum.filter(&is_binary/1)
+  end
+
+  defp focused_skills(profile, analysis) do
+    names = Map.new(analysis.gaps ++ analysis.covered, &{&1.skill_id, &1.skill_name})
+    for id <- profile.focus_skill_ids, name when is_binary(name) <- [names[id]], do: {id, name}
   end
 
   defp template_title(nil), do: "your own words"
@@ -335,6 +475,13 @@ defmodule WaypointWeb.PlanLive.Show do
             outcome={@goal_outcome}
             template_options={@template_options}
           />
+          <.coach_panel
+            messages={@streams.coach_messages}
+            proposals={@coach_proposals}
+            suggestions={@coach_suggestions}
+            thinking={@coach_thinking}
+            form={@coach_form}
+          />
         </div>
         <div class="space-y-6 lg:col-span-2">
           <.gap_panel
@@ -349,6 +496,7 @@ defmodule WaypointWeb.PlanLive.Show do
             steps={@streams.steps}
             tailoring={@tailoring}
             outcome={@tailor_outcome}
+            focus={focused_skills(@profile, @analysis)}
           />
           <.agent_panel fault={@fault} fault_options={@fault_options} runs={@streams.runs} />
         </div>
@@ -496,6 +644,7 @@ defmodule WaypointWeb.PlanLive.Show do
   attr :steps, :any, required: true
   attr :tailoring, :boolean, required: true
   attr :outcome, :any, required: true
+  attr :focus, :list, required: true, doc: "{skill_id, name} of skills put first"
 
   defp path_panel(assigns) do
     ~H"""
@@ -517,6 +666,21 @@ defmodule WaypointWeb.PlanLive.Show do
             <.icon name="hero-sparkles-micro" class="size-3" /> Tailor next steps
           <% end %>
         </button>
+      </div>
+
+      <div :if={@focus != []} id="focus" class="mt-2 flex flex-wrap items-center gap-1 text-sm">
+        <span class="text-base-content/60">First:</span>
+        <span :for={{id, name} <- @focus} class="badge badge-primary badge-sm gap-1">
+          {name}
+          <button
+            type="button"
+            phx-click="unfocus"
+            phx-value-skill-id={id}
+            aria-label={"Stop putting #{name} first"}
+          >
+            <.icon name="hero-x-mark-micro" class="size-3" />
+          </button>
+        </span>
       </div>
 
       <.outcome_note

@@ -25,7 +25,7 @@ Open http://localhost:4000 and click **Try the demo profile** (a Python data sci
 moving to backend work in Elixir), or create your own profile.
 
 ```sh
-mix test        # 92 tests, no network: the LLM is mocked
+mix test        # 116 tests, no network: the LLM is mocked
 mix precommit   # compile with warnings as errors, format, test
 ```
 
@@ -47,6 +47,15 @@ browser live-reload.
 | **Learning path** | "Learning path" panel: one step per level to climb, ordered so prerequisites come first and every skill (including the core of the goal) starts early. Time per step and an ETA from your weekly budget. `Waypoint.Paths.Planner` |
 | **Progress check** | Done / "I already know this" on each step; the next step is highlighted, your skill level rises as you finish steps, and any change to the goal or skills rebuilds the path as a new version, keeping finished work and showing what changed (steps added and removed, ETA before and after). `Waypoint.Paths` |
 | **Agent feature** | Claude interprets a free-text goal into skills with reasons (and proposes skills the graph lacks), and tailors the next steps to what you already know. `Waypoint.Agent` |
+
+## Extensions
+
+- **Coach.** A chat on the plan page where you argue with your path: "I'd rather start
+  with Phoenix", "I already know Docker", "my team uses GitLab, not GitHub Actions". Claude
+  answers in a few sentences, pushes back when a request fights a prerequisite, and
+  proposes changes as buttons. Nothing changes until you apply one; then the path is
+  rebuilt as a new version that says what changed. Offline, the coach reads the same
+  requests from keywords and says it did. `Waypoint.Agent.Coach`
 
 ## When the LLM fails
 

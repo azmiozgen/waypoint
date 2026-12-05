@@ -43,6 +43,10 @@ defmodule Waypoint.LLM.Schema do
   @spec integer() :: map()
   def integer, do: %{"type" => "integer"}
 
+  @doc "A string limited to the given values."
+  @spec string_enum([String.t()]) :: map()
+  def string_enum(values), do: %{"type" => "string", "enum" => values}
+
   @doc "An integer limited to the given values."
   @spec integer_enum([integer()]) :: map()
   def integer_enum(values), do: %{"type" => "integer", "enum" => values}

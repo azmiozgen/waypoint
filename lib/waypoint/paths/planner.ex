@@ -12,6 +12,10 @@ defmodule Waypoint.Paths.Planner do
   unlocks the most others, then the quickest. That gives a spiral: every skill,
   including the core of the goal, gets its orientation early, and depth builds in rounds
   instead of the goal's main skill waiting behind every foundation.
+
+  The developer can override that with `focus`: steps of focused skills, and every step
+  they depend on, come before the rest (prerequisites still first). Focus order among
+  several skills is the order given.
   """
 
   alias Waypoint.Gaps
@@ -30,8 +34,8 @@ defmodule Waypoint.Paths.Planner do
           transfer_note: String.t() | nil
         }
 
-  @spec plan(Graph.t(), Analysis.t()) :: [planned_step()]
-  def plan(graph, %Analysis{gaps: gaps}) do
+  @spec plan(Graph.t(), Analysis.t(), [pos_integer()]) :: [planned_step()]
+  def plan(graph, %Analysis{gaps: gaps}, focus \\ []) do
     items = Map.new(gaps, &{&1.skill_id, &1})
 
     prerequisites =
@@ -52,14 +56,43 @@ defmodule Waypoint.Paths.Planner do
         {{id, level}, step_dependencies(items, prerequisites, item, level)}
       end
 
-    priority = fn {id, level} ->
+    focus_rank = focus_rank(dependencies, focus)
+
+    priority = fn {id, level} = node ->
       item = Map.fetch!(items, id)
-      {level, -Map.get(unlocks, id, 0), item.minutes, item.skill_name}
+
+      {Map.get(focus_rank, node, length(focus)), level, -Map.get(unlocks, id, 0), item.minutes,
+       item.skill_name}
     end
 
     dependencies
     |> topological_order(priority, [])
     |> Enum.map(fn {id, level} -> step(graph, Map.fetch!(items, id), level) end)
+  end
+
+  # For each focused skill in turn, its steps and everything they depend on get that
+  # skill's rank; unfocused steps rank after all of them.
+  defp focus_rank(dependencies, focus) do
+    focus
+    |> Enum.with_index()
+    |> Enum.reduce(%{}, fn {skill_id, rank}, ranks ->
+      roots = for {{^skill_id, _level} = node, _deps} <- dependencies, do: node
+
+      roots
+      |> closure(dependencies, MapSet.new())
+      |> Enum.reduce(ranks, &Map.put_new(&2, &1, rank))
+    end)
+  end
+
+  defp closure([], _dependencies, seen), do: seen
+
+  defp closure([node | rest], dependencies, seen) do
+    if MapSet.member?(seen, node) do
+      closure(rest, dependencies, seen)
+    else
+      deps = dependencies |> Map.get(node, MapSet.new()) |> MapSet.to_list()
+      closure(deps ++ rest, dependencies, MapSet.put(seen, node))
+    end
   end
 
   defp step_dependencies(items, prerequisites, item, level) do

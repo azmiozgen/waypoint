@@ -56,6 +56,35 @@ defmodule Waypoint.Skills.Graph do
     end
   end
 
+  @doc """
+  The skills a piece of prose names, by name or catalog alias, in the order they first
+  appear. Matches whole words only ("Go" is not found in "good"), and skips aliases
+  shorter than three characters, which are ordinary words in prose ("go", "ts").
+  """
+  @spec mentioned(t(), String.t() | nil) :: [skill_id()]
+  def mentioned(_graph, nil), do: []
+
+  def mentioned(%__MODULE__{ids_by_name: ids} = graph, text) do
+    text = String.downcase(text)
+
+    aliases =
+      for {term, name} <- Catalog.aliases(),
+          String.length(term) >= 3,
+          {:ok, id} <- [lookup(graph, name)],
+          do: {term, id}
+
+    (Enum.to_list(ids) ++ aliases)
+    |> Enum.flat_map(fn {term, id} ->
+      case Regex.run(~r/(?<![\w.#+])#{Regex.escape(term)}(?![\w#+])/u, text, return: :index) do
+        [{position, _length}] -> [{position, id}]
+        nil -> []
+      end
+    end)
+    |> Enum.sort()
+    |> Enum.map(&elem(&1, 1))
+    |> Enum.uniq()
+  end
+
   @doc "IDs of the skills that should be learned before `id`, per the catalog."
   @spec prerequisites(t(), skill_id()) :: [skill_id()]
   def prerequisites(graph, id) do

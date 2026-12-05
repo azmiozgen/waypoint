@@ -67,18 +67,7 @@ defmodule Waypoint.Agent.GoalMatcher do
   end
 
   defp mentioned_skills(text, graph) do
-    # Short aliases like "go" or "ts" are ordinary words in prose; only match longer ones.
-    aliases = for {term, name} <- Catalog.aliases(), String.length(term) >= 3, do: {term, name}
-
-    names =
-      for {_id, skill} <- graph.skills,
-          not skill.custom,
-          do: {String.downcase(skill.name), skill.name}
-
-    (names ++ aliases)
-    |> Enum.filter(fn {term, _name} -> mentions?(text, term) end)
-    |> Enum.map(&elem(&1, 1))
-    |> Enum.uniq()
+    graph |> Graph.mentioned(text) |> Enum.map(&Graph.name(graph, &1))
   end
 
   defp mentions?(text, term) do

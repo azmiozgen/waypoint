@@ -123,6 +123,30 @@ defmodule Waypoint.Profiles do
     )
   end
 
+  ## Focus
+
+  @doc """
+  Sets the skills the developer wants first, in order. The planner moves their steps,
+  and the prerequisites those steps need, to the front of the path.
+  """
+  @spec set_focus(Profile.t(), [pos_integer()]) :: {:ok, Profile.t()}
+  def set_focus(%Profile{} = profile, skill_ids) when is_list(skill_ids) do
+    {:ok, _} =
+      profile
+      |> Ecto.Changeset.change(focus_skill_ids: Enum.uniq(skill_ids))
+      |> Repo.update()
+
+    {:ok, reload(profile)}
+  end
+
+  @spec focus(Profile.t(), pos_integer()) :: {:ok, Profile.t()}
+  def focus(%Profile{focus_skill_ids: ids} = profile, skill_id),
+    do: set_focus(profile, ids ++ [skill_id])
+
+  @spec unfocus(Profile.t(), pos_integer()) :: {:ok, Profile.t()}
+  def unfocus(%Profile{focus_skill_ids: ids} = profile, skill_id),
+    do: set_focus(profile, List.delete(ids, skill_id))
+
   ## Requirements of the goal
 
   @doc "Requirements that count towards the goal (not removed by the user)."

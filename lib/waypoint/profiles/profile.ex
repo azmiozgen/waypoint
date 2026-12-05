@@ -19,6 +19,8 @@ defmodule Waypoint.Profiles.Profile do
     field :goal_kind, :string, default: "role"
     field :goal_text, :string
     field :goal_template, :string
+    # Set through `Waypoint.Profiles.set_focus/2`, never cast from user params.
+    field :focus_skill_ids, {:array, :integer}, default: []
 
     has_many :skills, ProfileSkill, preload_order: [desc: :level]
     has_many :requirements, Requirement

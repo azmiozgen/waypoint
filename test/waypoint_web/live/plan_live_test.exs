@@ -129,4 +129,63 @@ defmodule WaypointWeb.PlanLiveTest do
 
     assert has_element?(view, "#next-step", "Routes like Flask, types like dataclasses")
   end
+
+  describe "coach" do
+    setup %{conn: conn} do
+      profile = profile_fixture(%{goal_template: "backend-elixir"}, [{"Python", 4}])
+      {:ok, view, _html} = live(conn, ~p"/profiles/#{profile}")
+      render_async(view)
+      %{view: view, profile: profile}
+    end
+
+    test "answers, proposes a change, and applying it rebuilds the path", %{view: view} do
+      expect(Mock, :structured, fn %{prompt: prompt} ->
+        assert prompt =~ "Developer: Can I do Docker first?"
+
+        llm_answer(%{
+          "reply" => "Yes. Docker needs Linux basics, so those come along.",
+          "changes" => [%{"action" => "focus", "skill" => "Docker", "level" => 0}]
+        })
+      end)
+
+      view |> form("#coach-form", coach: %{message: "Can I do Docker first?"}) |> render_submit()
+      render_async(view)
+
+      assert has_element?(view, "#coach-messages", "Can I do Docker first?")
+      assert has_element?(view, "#coach-messages", "Linux basics")
+
+      view |> element("#coach-proposal-0 button") |> render_click()
+
+      assert has_element?(view, "#coach-proposal-0", "applied")
+      assert has_element?(view, "#focus", "Docker")
+      assert has_element?(view, "#change-summary", "Put Docker first")
+      assert has_element?(view, "#next-step", "Linux")
+    end
+
+    test "falls back to reading the message offline and says so", %{view: view} do
+      view |> element("#coach-suggestions button", "Start with") |> render_click()
+      render_async(view)
+
+      assert has_element?(view, "#coach-messages", "Matched offline")
+      assert has_element?(view, "#coach-messages", "AI unavailable")
+      assert has_element?(view, "#coach-proposals button", "first")
+    end
+
+    test "the focus chip undoes a focus", %{view: view} do
+      expect(Mock, :structured, fn _ ->
+        llm_answer(%{
+          "reply" => "Sure.",
+          "changes" => [%{"action" => "focus", "skill" => "Docker", "level" => 0}]
+        })
+      end)
+
+      view |> form("#coach-form", coach: %{message: "Docker first"}) |> render_submit()
+      render_async(view)
+      view |> element("#coach-proposal-0 button") |> render_click()
+      assert has_element?(view, "#focus", "Docker")
+
+      view |> element("#focus button") |> render_click()
+      refute has_element?(view, "#focus")
+    end
+  end
 end

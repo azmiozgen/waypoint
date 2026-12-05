@@ -10,7 +10,7 @@ Decisions that shaped this solution, and why. Each has an ID (`D1`, `D2`, ...); 
 | Interface (API, CLI, UI, other) | Web UI (LiveView) + JSON API |
 | Coding agent(s) and model(s) | Claude Code, Claude Opus 5.5 |
 | LLM used in the agent feature | Anthropic Claude via the Messages API |
-| Extensions built, if any | _filled in as they land_ |
+| Extensions built, if any | Coach chat that argues about the path and proposes changes you apply (D13) |
 
 ## Decisions
 
@@ -143,6 +143,17 @@ Decisions that shaped this solution, and why. Each has an ID (`D1`, `D2`, ...); 
 - **Choice:** stream every call. Finch's receive timeout applies per chunk, so `idle_timeout: 15_000` catches a dead connection, while the 90 s agent deadline bounds the whole call. `Waypoint.LLM.Anthropic.Stream` folds the events back into one message, so parsing is unchanged. Errors sent mid-stream inside an HTTP 200 (`overloaded_error`) are mapped and retried like a 529; after a server-side fallback, the text after the hand-over block is read first.
 - **Why:** measured before choosing the number: first byte in 1.5–1.9 s and gaps under 300 ms across 6 live calls, so 15 s of silence is never a healthy answer. Trade-off: an SSE parser to own (doctested, plus tests for chunk splits, mid-stream errors and fallback blocks).
 - **Agent's role:** spotted the 45 s timeout in the server log, measured the chunk gaps, checked Finch's timeout semantics and the documented fallback streaming behaviour before writing the parser; a first measurement script lost the opening chunk (`update_private/4` puts the default without applying the function), caught before it reached the adapter.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
+### D13. Extension: a coach that argues, proposes, and never edits on its own
+
+- **When:** day 2 · **Area:** agent feature / extension
+- **Context:** extensions break ties, and "argue about the order" is the natural thing to do with a generated path. A chat that edits the plan directly would bypass the planner and be hard to trust.
+- **Options considered:** free-form chat with no effect on the plan; let the model rewrite the step list; a chat whose answer carries typed proposals from a fixed set, applied by the developer.
+- **Choice:** `Waypoint.Agent.Coach` returns a reply plus up to three `Coach.Change`s (focus, unfocus, set_skill_level, add_to_goal, remove_from_goal, set_target). Each maps onto an existing context function, so applying one rebuilds the path as a new version with a "what changed" summary. "Focus" is new planner support: a focused skill's steps and everything they depend on rank first, prerequisites still before. Offline, `Coach.Offline` reads the same intents from keywords. The prompt carries the gaps, the next 15 steps with minutes, pace and ETA, and the last six turns.
+- **Why:** the model can do what rules can't (push back on "Phoenix before Elixir", ask before changing on a question), while the planner stays the only thing that orders steps. Trade-off: the conversation lives in the page, not the database; reloading starts a new one.
+- **Agent's role:** built it test-first against Mox, then ran live conversations: it fixed the coach claiming "Done" before anything was applied, and added time to the prompt after a "how long?" answer came back in steps instead of hours. It also found a D10 edit that had silently not applied (custom skills invisible to the offline matcher), now covered by `Graph.mentioned/2` tests.
 - **Commits:** _pending_
 - **Looking back:** _pending_
 

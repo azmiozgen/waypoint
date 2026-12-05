@@ -39,7 +39,7 @@ defmodule Waypoint.Paths do
   def rebuild_path(%Profile{} = profile, reason \\ "Path rebuilt") do
     graph = Skills.graph()
     analysis = Gaps.for_profile(profile, graph)
-    planned = Planner.plan(graph, analysis)
+    planned = Planner.plan(graph, analysis, profile.focus_skill_ids)
     previous = active_path(profile)
 
     goal_skills = MapSet.new(analysis.gaps ++ analysis.covered, & &1.skill_id)
