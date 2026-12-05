@@ -9,7 +9,7 @@ visibly, when the LLM doesn't.
 Built for the Proxify "Go beyond your stack" hackathon by a Python developer, distance
 "far".
 
-**Demo video (2:52):** https://youtu.be/_wrTNafvlzY It is a scripted recording against live
+**Demo video (2:52):** [youtu.be/_wrTNafvlzY](https://youtu.be/_wrTNafvlzY). It is a scripted recording against live
 Claude with a synthetic narrator; [`demo/video/`](demo/video/) shows how it was made.
 
 ## Run it locally
