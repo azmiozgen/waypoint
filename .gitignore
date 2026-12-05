@@ -46,3 +46,13 @@ npm-debug.log
 
 # Extra terms for .worklog/scrub_sessions.py (personal, never commit)
 .worklog/scrub-terms.local
+
+# Demo video build artefacts (see demo/video/README.md); the video itself is hosted
+/demo/video/.venv/
+/demo/video/audio/
+/demo/video/frames/
+/demo/video/*.mp4
+/demo/video/*.wav
+/demo/video/*.png
+/demo/video/marks.json
+/demo/video/frames.txt

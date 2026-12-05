@@ -1,0 +1,9 @@
+# Text-to-speech and the narration check. Install torch from the CPU index first:
+#   uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+kokoro>=0.9.4
+soundfile
+numpy<2.5
+scipy
+faster-whisper
+# record.py runs with any Python that has Playwright (`pip install playwright`) and
+# uses the installed Google Chrome; assemble.py needs ffmpeg with libx264.

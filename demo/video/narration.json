@@ -1,0 +1,24 @@
+{
+  "voice": "af_heart",
+  "speed": 1.05,
+  "beats": [
+    {"id": "intro", "text": "This is Waypoint. You tell it what you know and where you want to go, and it builds a learning path you can work through, step by step. It's built in Elixir with Phoenix LiveView. Claude acts as an agent, but a deterministic planner owns the path."},
+    {"id": "profile", "text": "Here's the skill profile: a Python data scientist, five years in, with five hours a week to learn."},
+    {"id": "goal", "text": "The goal is free text: backend work in Elixir. Claude reads it and returns target skills and levels, through a strict JSON schema. Every answer is validated, and if the call fails, a keyword matcher takes over."},
+    {"id": "gaps", "text": "That's the gap analysis. Each gap says why it's needed and how long it will take. Python makes Elixir thirty percent quicker, because they're in the same family of skills. Prerequisites the goal didn't mention, like HTML for Phoenix, are added and explained."},
+    {"id": "path", "text": "The learning path comes from the planner, not the model: prerequisites first, the basics of every skill early, then depth in rounds. Claude only rewrites the next few steps for someone who knows Python."},
+    {"id": "tailored", "text": "Here's the next step, tailored. It starts from what this developer already knows, and ends with an exercise."},
+    {"id": "done", "text": "Progress check. I finish a step, and the progress bar, the hours left, and the finish-date all move."},
+    {"id": "add", "text": "Now I add Kubernetes to the goal, at beginner level."},
+    {"id": "changed", "text": "The path becomes a new version that says exactly what changed: steps added, finished work kept, and the new finish-date. That date is now past my target, so Waypoint offers two honest answers: more hours a week, or a later date. I'll keep the date."},
+    {"id": "on_track", "text": "Back on track."},
+    {"id": "coach_ask", "text": "The agent feature is a coach I can argue with. I'll ask to start with Phoenix instead of Elixir."},
+    {"id": "coach_reply", "text": "It pushes back, because Phoenix is built on Elixir, and it proposes a change as a button. Nothing changes until I click it."},
+    {"id": "coach_applied", "text": "Applied. Same steps, new order: Phoenix, and what it needs, move to the front."},
+    {"id": "outage", "text": "Now the part that matters most: Claude fails. Every call is logged here, with its latency. I'll simulate an overloaded API: HTTP five twenty-nine."},
+    {"id": "offline", "text": "The coach still answers. It reads the request offline, from keywords, and says so."},
+    {"id": "hang", "text": "Now a hang. The goal call gives up after four seconds, and keeps Claude's earlier answer, instead of overwriting it with a weaker guess."},
+    {"id": "log", "text": "The log shows each fallback, and why it happened."},
+    {"id": "outro", "text": "Everything here is also available as a JSON API. There are a hundred and twenty-six tests, all with the LLM mocked, and every design decision is in the work log. Thanks for watching."}
+  ]
+}

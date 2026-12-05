@@ -9,6 +9,9 @@ visibly, when the LLM doesn't.
 Built for the Proxify "Go beyond your stack" hackathon by a Python developer, distance
 "far".
 
+**Demo video (2:52):** _link added on upload_. It is a scripted recording against live
+Claude with a synthetic narrator; [`demo/video/`](demo/video/) shows how it was made.
+
 ## Run it locally
 
 You need Erlang/OTP 29 and Elixir 1.20 (versions pinned in `.tool-versions`; `mise

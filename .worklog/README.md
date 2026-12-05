@@ -180,4 +180,6 @@ Known limitations, mostly shortcuts for the five-day window:
 
 What I'd build next: accounts, PostgreSQL, a stored coach history, and a small eval set for goal interpretation, so prompt and schema changes are measured instead of eyeballed.
 
+The demo video is a scripted recording of the app against live Claude, narrated by a local text-to-speech voice (Kokoro); `demo/video/` has the scripts and how to rerun them. The only edit speeds up waits for Claude, labelled on screen. Scripting it found three coach bugs, fixed in `a0af928` and `b0939f5`: the input kept the sent text, messages had the wrong DOM ids, and new replies landed below the fold.
+
 Session logs are in `.worklog/sessions/`, produced by `.worklog/scrub_sessions.py`. Home paths, emails, account and doc IDs, request IDs, the GitHub handle and personal details are replaced by placeholders (`~`, `<email>`, `<account-id>`, `<doc-id>`, `<name>`, `<redacted>` and similar); the script stops if any known term, a foreign email or an API key survives. The API key was only ever passed on the command line from a file, never printed.
