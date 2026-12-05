@@ -71,9 +71,27 @@ defmodule Waypoint.Agent.GoalInterpreter do
   @doc """
   Stores an interpretation as the profile's goal requirements, creating custom skills
   for names outside the graph.
+
+  An offline fallback never replaces an earlier AI interpretation: a failed retry would
+  otherwise swap a good answer for a keyword match. It returns `{:kept, profile}` and
+  changes nothing.
   """
-  @spec save(Profile.t(), Outcome.t(result())) :: {:ok, Profile.t()}
-  def save(%Profile{} = profile, %Outcome{source: source, result: result}) do
+  @spec save(Profile.t(), Outcome.t(result())) :: {:ok | :kept, Profile.t()}
+  def save(%Profile{} = profile, %Outcome{source: :fallback} = outcome) do
+    if Enum.any?(profile.requirements, &(&1.source == "agent")),
+      do: {:kept, profile},
+      else: store(profile, outcome)
+  end
+
+  def save(%Profile{} = profile, %Outcome{} = outcome), do: store(profile, outcome)
+
+  @doc "The outcome to report when `save/2` kept the earlier interpretation."
+  @spec kept(Outcome.t(result())) :: Outcome.t(result())
+  def kept(%Outcome{} = outcome) do
+    %{outcome | result: %{outcome.result | summary: "Kept your earlier AI interpretation."}}
+  end
+
+  defp store(profile, %Outcome{source: source, result: result}) do
     requirements =
       for %{name: name, level: level, why: why} <- result.requirements,
           {:ok, skill} <- [Skills.find_or_create_skill(name)] do

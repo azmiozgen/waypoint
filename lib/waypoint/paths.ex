@@ -152,10 +152,33 @@ defmodule Waypoint.Paths do
         previous_todo
         |> Enum.reject(&MapSet.member?(after_keys, {&1.skill_id, &1.level}))
         |> labels(),
+      "moved_up" => moved_up(previous_todo, planned),
       "kept_done" => length(carried),
       "minutes_before" => Enum.sum_by(previous_todo, & &1.estimated_minutes),
       "minutes_after" => Enum.sum_by(planned, & &1.estimated_minutes)
     }
+  end
+
+  # Skills whose first remaining step now comes earlier than before: what a change of
+  # order (a focus) looks like when no step was added or removed.
+  defp moved_up(previous_todo, planned) do
+    before = first_positions(previous_todo)
+    names = Map.new(planned, &{&1.skill_id, &1.skill_name})
+
+    planned
+    |> first_positions()
+    |> Enum.filter(fn {skill_id, position} ->
+      Map.has_key?(before, skill_id) and position < before[skill_id]
+    end)
+    |> Enum.sort_by(&elem(&1, 1))
+    |> Enum.map(&names[elem(&1, 0)])
+  end
+
+  defp first_positions(steps) do
+    steps
+    |> Enum.with_index()
+    |> Enum.reverse()
+    |> Map.new(fn {step, i} -> {step.skill_id, i} end)
   end
 
   defp labels(steps) do

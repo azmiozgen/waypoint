@@ -65,6 +65,6 @@ defmodule WaypointWeb.API.ProfileControllerTest do
              json_response(post(conn, ~p"/api/profiles", %{"profile" => %{"name" => ""}}), 422)
 
     assert json_response(get(build_conn(), ~p"/api/profiles/999999"), 404)
-    assert json_response(patch(build_conn(), ~p"/api/steps/1", %{"status" => "nope"}), 404)
+    assert json_response(patch(build_conn(), ~p"/api/steps/0", %{"status" => "nope"}), 404)
   end
 end

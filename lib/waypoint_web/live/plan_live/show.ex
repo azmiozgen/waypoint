@@ -134,7 +134,11 @@ defmodule WaypointWeb.PlanLive.Show do
 
   @impl true
   def handle_async(:interpret, {:ok, %Outcome{} = outcome}, socket) do
-    {:ok, profile} = GoalInterpreter.save(Profiles.reload(socket.assigns.profile), outcome)
+    {outcome, profile} =
+      case GoalInterpreter.save(Profiles.reload(socket.assigns.profile), outcome) do
+        {:ok, profile} -> {outcome, profile}
+        {:kept, profile} -> {GoalInterpreter.kept(outcome), profile}
+      end
 
     reason =
       case outcome.source do

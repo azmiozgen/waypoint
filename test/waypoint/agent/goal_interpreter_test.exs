@@ -57,6 +57,23 @@ defmodule Waypoint.Agent.GoalInterpreterTest do
     assert %{source: "agent"} = by_name["PostgreSQL"]
   end
 
+  test "a fallback never replaces an earlier AI interpretation", %{profile: profile} do
+    agent =
+      Outcome.agent(%{summary: "AI", requirements: [%{name: "Elixir", level: 3, why: "AI says"}]})
+
+    {:ok, profile} = GoalInterpreter.save(profile, agent)
+
+    fallback =
+      Outcome.fallback(
+        GoalMatcher.match(profile.goal_text, Skills.graph()),
+        Error.new(:timeout, "hang")
+      )
+
+    assert {:kept, kept} = GoalInterpreter.save(profile, fallback)
+    assert Enum.map(kept.requirements, &{&1.skill.name, &1.source}) == [{"Elixir", "agent"}]
+    assert GoalInterpreter.kept(fallback).result.summary =~ "Kept your earlier AI interpretation"
+  end
+
   test "falls back to offline matching when the model fails", %{profile: profile} do
     expect(Mock, :structured, fn _ -> {:error, Error.new(:overloaded, "HTTP 529")} end)
 

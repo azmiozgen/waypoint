@@ -198,6 +198,17 @@ defmodule WaypointWeb.PlanComponents do
           <p :if={@summary["removed"] != []} class="text-base-content/70">
             <span class="font-medium text-error">Removed:</span> {preview(@summary["removed"])}
           </p>
+          <p
+            :if={
+              @summary["added"] == [] and @summary["removed"] == [] and
+                (@summary["moved_up"] || []) != []
+            }
+            id="moved-up"
+            class="text-base-content/70"
+          >
+            <span class="font-medium text-info">Same steps, new order. Moved up:</span>
+            {preview(@summary["moved_up"])}
+          </p>
         </div>
         <button
           id="dismiss-changes"

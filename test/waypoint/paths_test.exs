@@ -62,6 +62,15 @@ defmodule Waypoint.PathsTest do
     assert summary["minutes_after"] > 0
   end
 
+  test "a focus reorders the path and the summary says what moved up", %{profile: profile} do
+    {:ok, kubernetes} = Waypoint.Skills.Graph.lookup(Waypoint.Skills.graph(), "Kubernetes")
+    {:ok, profile} = Profiles.focus(profile, kubernetes)
+    {:ok, path} = Paths.rebuild_path(profile, "Kubernetes first")
+
+    assert %{"added" => [], "removed" => [], "moved_up" => moved_up} = path.change_summary
+    assert "Kubernetes" in moved_up
+  end
+
   test "dropping a requirement removes its steps from the next version", %{profile: profile} do
     kubernetes = Enum.find(profile.requirements, &(&1.skill.name == "Kubernetes"))
     {:ok, profile} = Profiles.remove_requirement(profile, kubernetes.id)

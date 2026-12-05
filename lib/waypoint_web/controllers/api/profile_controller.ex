@@ -64,12 +64,19 @@ defmodule WaypointWeb.API.ProfileController do
 
   @doc """
   Interprets the profile's goal text with the agent (or offline if the LLM fails),
-  stores the requirements and rebuilds the path. The response says which one ran.
+  stores the requirements and rebuilds the path. The response says which one ran, and
+  whether an earlier AI interpretation was kept because this one fell back.
   """
   def interpret(conn, %{"id" => id}) do
     with {:ok, profile} <- fetch(id) do
       outcome = GoalInterpreter.interpret(profile)
-      {:ok, profile} = GoalInterpreter.save(profile, outcome)
+
+      {outcome, profile} =
+        case GoalInterpreter.save(profile, outcome) do
+          {:ok, profile} -> {outcome, profile}
+          {:kept, profile} -> {GoalInterpreter.kept(outcome), profile}
+        end
+
       {:ok, path} = Paths.rebuild_path(profile, "Goal interpreted")
 
       render(conn, :interpretation,
