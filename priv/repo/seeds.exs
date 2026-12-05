@@ -1,11 +1,4 @@
-# Script for populating the database. You can run it as:
-#
-#     mix run priv/repo/seeds.exs
-#
-# Inside the script, you can read and write to any of your
-# repositories directly:
-#
-#     Waypoint.Repo.insert!(%Waypoint.SomeSchema{})
-#
-# We recommend using the bang functions (`insert!`, `update!`
-# and so on) as they will fail if something goes wrong.
+# Loads the Proxify skill graph. Run with `mix run priv/repo/seeds.exs`
+# (also part of `mix setup` and `mix ecto.reset`). Safe to run more than once.
+count = Waypoint.Skills.seed_graph!()
+IO.puts("Seeded #{count} skills from the Proxify skill graph")
