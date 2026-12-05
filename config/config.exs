@@ -64,7 +64,9 @@ config :waypoint, :llm_adapter, Waypoint.LLM.Anthropic
 config :waypoint, Waypoint.LLM.Anthropic,
   model: "claude-opus-5-5",
   effort: "low",
-  receive_timeout: 45_000,
+  # Streaming answers arrive in chunks well under a second apart; 15 s of silence
+  # means the connection is stuck, so fail and retry instead of waiting it out.
+  idle_timeout: 15_000,
   max_retries: 2
 
 # Hard deadline for one agent call, retries included. Simulated outages (the fault

@@ -15,7 +15,7 @@ defmodule Waypoint.Agent.GoalInterpreter do
   alias Waypoint.Profiles
   alias Waypoint.Profiles.Profile
   alias Waypoint.Skills
-  alias Waypoint.Skills.Catalog
+  alias Waypoint.Skills.{Catalog, Graph}
 
   @max_requirements 15
 
@@ -56,17 +56,16 @@ defmodule Waypoint.Agent.GoalInterpreter do
   def interpret(%Profile{} = profile) do
     graph = Skills.graph()
 
-    request = %{
-      system: @system,
-      prompt: prompt(profile, graph),
-      schema: @schema,
-      max_tokens: 4_000
-    }
-
-    case Agent.call("interpret_goal", profile.id, request, &validate/1) do
+    case Agent.call("interpret_goal", profile.id, request(profile, graph), &validate/1) do
       {:ok, result} -> Outcome.agent(result)
       {:error, error} -> Outcome.fallback(GoalMatcher.match(profile.goal_text, graph), error)
     end
+  end
+
+  @doc "The LLM request that interprets the profile's goal."
+  @spec request(Profile.t(), Graph.t()) :: Waypoint.LLM.request()
+  def request(%Profile{} = profile, graph \\ Skills.graph()) do
+    %{system: @system, prompt: prompt(profile, graph), schema: @schema, max_tokens: 4_000}
   end
 
   @doc """

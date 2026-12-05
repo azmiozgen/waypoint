@@ -135,6 +135,17 @@ Decisions that shaped this solution, and why. Each has an ID (`D1`, `D2`, ...); 
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
+### D12. Stream responses to detect stalls, not to show partial text
+
+- **When:** day 2 · **Area:** agent feature / resilience
+- **Context:** a live goal interpretation waited out the whole 45 s receive timeout before Req's retry succeeded in 13 s: 59 s for a call that normally takes 7.
+- **Options considered:** a shorter whole-response timeout (cuts off slow but healthy answers, tailoring takes ~14 s); leave it (the deterministic path is already on screen); stream and time out on silence.
+- **Choice:** stream every call. Finch's receive timeout applies per chunk, so `idle_timeout: 15_000` catches a dead connection, while the 90 s agent deadline bounds the whole call. `Waypoint.LLM.Anthropic.Stream` folds the events back into one message, so parsing is unchanged. Errors sent mid-stream inside an HTTP 200 (`overloaded_error`) are mapped and retried like a 529; after a server-side fallback, the text after the hand-over block is read first.
+- **Why:** measured before choosing the number: first byte in 1.5–1.9 s and gaps under 300 ms across 6 live calls, so 15 s of silence is never a healthy answer. Trade-off: an SSE parser to own (doctested, plus tests for chunk splits, mid-stream errors and fallback blocks).
+- **Agent's role:** spotted the 45 s timeout in the server log, measured the chunk gaps, checked Finch's timeout semantics and the documented fallback streaming behaviour before writing the parser; a first measurement script lost the opening chunk (`update_private/4` puts the default without applying the function), caught before it reached the adapter.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._

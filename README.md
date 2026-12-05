@@ -25,7 +25,7 @@ Open http://localhost:4000 and click **Try the demo profile** (a Python data sci
 moving to backend work in Elixir), or create your own profile.
 
 ```sh
-mix test        # 79 tests, no network: the LLM is mocked
+mix test        # 92 tests, no network: the LLM is mocked
 mix precommit   # compile with warnings as errors, format, test
 ```
 
@@ -55,7 +55,10 @@ improves it. Every LLM call:
 
 - runs in a supervised task with a hard deadline (`Waypoint.Agent.call/4`), so a hang or
   crash never blocks or kills the page;
-- is retried by Req on 408/429/5xx/529, honouring `retry-after`;
+- is streamed, so 15 seconds of silence counts as a stalled connection and is retried,
+  while a slow answer that keeps streaming is never cut off;
+- is retried by Req on 408/429/5xx/529 (honouring `retry-after`) and on an overload
+  reported mid-stream;
 - is validated against the skill graph and the path before anything is stored;
 - ends as data or as a typed error (`timeout`, `rate_limited`, `overloaded`, `refused`,
   `truncated`, `invalid_output`, `not_configured`...);
