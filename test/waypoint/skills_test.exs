@@ -1,5 +1,5 @@
 defmodule Waypoint.SkillsTest do
-  use Waypoint.DataCase, async: true
+  use Waypoint.DataCase
 
   alias Waypoint.Skills
   alias Waypoint.Skills.{Catalog, Graph}

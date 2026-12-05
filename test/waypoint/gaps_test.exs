@@ -1,5 +1,5 @@
 defmodule Waypoint.GapsTest do
-  use Waypoint.DataCase, async: true
+  use Waypoint.DataCase
 
   import Waypoint.ProfilesFixtures
 

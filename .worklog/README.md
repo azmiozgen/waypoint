@@ -121,6 +121,47 @@ git log --oneline -- .worklog/README.md
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
+### D6. Order steps as a spiral, not skill by skill
+
+- **When:** day 2
+- **Area:** learning path
+- **Context:** the first planner sorted whole skills by prerequisites. For a data
+  scientist aiming at "ML engineer", Machine Learning (the point of the goal) came last,
+  after months of JSON, Linux and AWS.
+- **Options considered:** skill-level topological sort (simple, foundations first);
+  priority to the goal's explicit requirements; a step-level sort where each step needs the
+  previous level of its skill and the matching level of its prerequisites, with lower
+  levels first.
+- **Choice:** the step-level sort. Ties go to the lowest level, then the skill that
+  unlocks most others, then the quickest.
+- **Why:** every skill gets its orientation early, the goal's core included, and depth
+  comes in rounds; prerequisites still hold at each level. Trade-off: more switching
+  between skills, which suits short daily sessions anyway.
+- **Agent's role:** the agent built the first version, printed a real path for a sample
+  profile, spotted that the core skill came last, and proposed the spiral; I agreed after
+  comparing both printed paths.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
+### D7. Paths are versioned; a rebuild carries finished work and explains itself
+
+- **When:** day 2
+- **Area:** data / progress check
+- **Context:** "what happens if the path changes" must have a real answer: goals and
+  skills change while someone is halfway through.
+- **Options considered:** edit the path in place; throw it away and regenerate; store
+  versions, carry finished steps over, and record a change summary.
+- **Choice:** each rebuild writes a new version only if the steps differ. Done and
+  skipped steps for skills the goal still needs move to the new version; finishing a step
+  raises the profile's level, so the new plan starts from what was learned. The summary
+  lists added and removed steps, steps kept done, and remaining minutes before and after.
+- **Why:** progress is never lost, and the UI can say what changed and why. Trade-off: old
+  versions accumulate (small rows, fine for this scale).
+- **Agent's role:** the agent wrote the context and tests for carry-over, unchanged
+  rebuilds and tailored text surviving a rebuild.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._
