@@ -9,7 +9,7 @@ defmodule Waypoint.Agent.StepTailor do
   """
 
   alias Waypoint.Agent
-  alias Waypoint.Agent.Outcome
+  alias Waypoint.Agent.{Outcome, Text}
   alias Waypoint.Paths
   alias Waypoint.Paths.LearningPath
   alias Waypoint.Profiles.Profile
@@ -96,9 +96,9 @@ defmodule Waypoint.Agent.StepTailor do
           into: %{} do
         {id,
          %{
-           title: title |> String.trim() |> String.slice(0, 120),
-           body: body |> String.trim() |> String.slice(0, 2_000),
-           exercise: exercise |> String.trim() |> String.slice(0, 1_000)
+           title: Text.clip(title, 120),
+           body: Text.clip(body, 2_000),
+           exercise: Text.clip(exercise, 1_000)
          }}
       end
 

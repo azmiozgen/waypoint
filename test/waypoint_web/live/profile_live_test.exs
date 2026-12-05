@@ -6,6 +6,8 @@ defmodule WaypointWeb.ProfileLiveTest do
 
   alias Waypoint.LLM.{Error, Mock}
 
+  @moduletag :capture_log
+
   setup do
     stub(Mock, :structured, fn _ -> {:error, Error.new(:not_configured, "no key")} end)
     :ok

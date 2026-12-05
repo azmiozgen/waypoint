@@ -9,7 +9,7 @@ defmodule Waypoint.Agent.GoalInterpreter do
   """
 
   alias Waypoint.Agent
-  alias Waypoint.Agent.{GoalMatcher, Outcome}
+  alias Waypoint.Agent.{GoalMatcher, Outcome, Text}
   alias Waypoint.Profiles
   alias Waypoint.Profiles.Profile
   alias Waypoint.Skills
@@ -30,7 +30,8 @@ defmodule Waypoint.Agent.GoalInterpreter do
   name a skill outside the list when the goal needs something the list lacks (for
   example a language or framework it does not include); keep such names short and
   canonical ("Elixir", "Phoenix"). Return between 4 and 12 skills, most important first,
-  each with a one-sentence reason addressed to the developer.
+  each with a one-sentence reason addressed to the developer. The summary is at most two
+  short sentences (under 250 characters).
   """
 
   @schema %{
@@ -110,7 +111,7 @@ defmodule Waypoint.Agent.GoalInterpreter do
             {:halt, {:error, "invalid skill name #{inspect(String.slice(name, 0, 60))}"}}
 
           name ->
-            {:cont, [%{name: name, level: level, why: String.slice(why, 0, 300)} | acc]}
+            {:cont, [%{name: name, level: level, why: Text.clip(why, 300)} | acc]}
         end
 
       other, _acc ->
@@ -123,7 +124,7 @@ defmodule Waypoint.Agent.GoalInterpreter do
       parsed ->
         {:ok,
          %{
-           summary: String.slice(summary, 0, 300),
+           summary: Text.clip(summary, 300),
            requirements: parsed |> Enum.reverse() |> Enum.uniq_by(&String.downcase(&1.name))
          }}
     end
