@@ -61,6 +61,45 @@ git log --oneline -- .worklog/README.md
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
+### D3. A small curated catalog on top of the skill graph, plus graph-derived transfer
+
+- **When:** day 2
+- **Area:** data
+- **Context:** `skills.json` is a tree of 100 skills with no prerequisites, levels or
+  roles, so it can't produce a gap for "become an ML engineer" on its own.
+- **Options considered:** ask the LLM for requirements every time; hand-curate everything;
+  a small curated catalog (prerequisites, goal templates, effort) validated against the
+  graph, with the LLM covering what the catalog doesn't.
+- **Choice:** `priv/data/catalog.json`, keyed by skill name, checked in tests so every
+  name exists in the graph. Siblings and parents in the tree give an effort discount
+  ("you know MySQL, PostgreSQL is quicker").
+- **Why:** the gap analysis must work offline and be explainable; the tree's structure is
+  the only real signal in the data, so transfer comes from it. Trade-off: the catalog
+  covers a handful of roles, not every goal.
+- **Agent's role:** the agent drafted the catalog; I checked the role requirements against
+  my own sense of those jobs.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
+### D4. The deterministic planner owns the path; the LLM interprets and enriches
+
+- **When:** day 2
+- **Area:** architecture / agent feature
+- **Context:** judges score how the agent feature behaves when an LLM call fails.
+- **Options considered:** LLM generates the whole path (best text, nothing without it);
+  deterministic only (robust, no agent feature); deterministic planner that always
+  produces a full path, with Claude interpreting free-text goals and tailoring step text,
+  each result validated before it is used.
+- **Choice:** the third. Agent calls run with LiveView `start_async`; the page shows the
+  deterministic path at once and swaps in tailored content if and when it validates.
+- **Why:** a failure only costs quality, never function, and it is visible ("AI
+  unavailable: timeout") rather than silent. Trade-off: two code paths per feature to
+  build and test.
+- **Agent's role:** the agent laid out the three options against the scoring rules; I
+  chose the hybrid.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._
