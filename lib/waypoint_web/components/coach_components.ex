@@ -15,6 +15,7 @@ defmodule WaypointWeb.CoachComponents do
   attr :suggestions, :list, required: true
   attr :thinking, :boolean, required: true
   attr :form, :any, required: true
+  attr :input_key, :integer, default: 0, doc: "changes after each message to clear the input"
 
   def coach_panel(assigns) do
     ~H"""
@@ -83,6 +84,7 @@ defmodule WaypointWeb.CoachComponents do
         <div class="flex-1">
           <.input
             field={@form[:message]}
+            id={"coach-input-#{@input_key}"}
             placeholder="e.g. I'd rather start with Phoenix"
             autocomplete="off"
             maxlength="500"

@@ -192,6 +192,11 @@ defmodule WaypointWeb.PlanLiveTest do
 
       assert has_element?(view, "#coach-messages", "Can I do Docker first?")
       assert has_element?(view, "#coach-messages", "Linux basics")
+      assert has_element?(view, "#coach-messages li[id^='coach-message-']")
+
+      # A fresh input id clears the field the developer just typed in.
+      refute has_element?(view, "#coach-input-0")
+      assert has_element?(view, "#coach-input-1")
 
       view |> element("#coach-proposal-0 button") |> render_click()
 

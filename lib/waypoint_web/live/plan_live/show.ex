@@ -45,8 +45,12 @@ defmodule WaypointWeb.PlanLive.Show do
           |> assign(:skill_form, blank_form(:skill))
           |> assign(:requirement_form, blank_form(:requirement))
           |> assign(coach_form: coach_form(), coach_thinking: false, coach_proposals: [])
+          # Bumped on every message: a new input id makes LiveView replace the focused
+          # input, which is the only way to clear it after sending.
+          |> assign(:coach_input_key, 0)
           # The last few turns, as text, for the coach's prompt; the stream renders them.
           |> assign(:coach_history, [])
+          |> stream_configure(:coach_messages, dom_id: &"coach-message-#{&1.id}")
           |> stream(:coach_messages, [])
           |> assign_agent_status()
           |> stream(:runs, Agent.recent_runs(profile.id))
@@ -317,6 +321,7 @@ defmodule WaypointWeb.PlanLive.Show do
       {:noreply,
        socket
        |> assign(coach_thinking: true, coach_proposals: [], coach_form: coach_form())
+       |> update(:coach_input_key, &(&1 + 1))
        |> add_coach_turn(:user, message, nil)
        |> start_async(:coach, fn -> Coach.ask(profile, path, message, history) end)}
     end
@@ -396,7 +401,7 @@ defmodule WaypointWeb.PlanLive.Show do
 
     socket
     |> assign(:coach_history, history)
-    |> stream_insert(:coach_messages, message, dom_id: &"coach-message-#{&1.id}")
+    |> stream_insert(:coach_messages, message)
   end
 
   # Things to say that fit this path: pull forward the goal's deepest new skill (most
@@ -514,6 +519,7 @@ defmodule WaypointWeb.PlanLive.Show do
             suggestions={@coach_suggestions}
             thinking={@coach_thinking}
             form={@coach_form}
+            input_key={@coach_input_key}
           />
         </div>
         <div class="space-y-6 lg:col-span-2">
