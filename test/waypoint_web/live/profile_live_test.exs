@@ -27,6 +27,7 @@ defmodule WaypointWeb.ProfileLiveTest do
       |> follow_redirect(conn)
 
     assert has_element?(plan, "#gaps li", "Data Engineering")
+    settle(plan)
   end
 
   test "the demo button creates a profile and opens it", %{conn: conn} do
@@ -35,5 +36,13 @@ defmodule WaypointWeb.ProfileLiveTest do
     {:ok, plan, _html} = view |> element("#load-demo") |> render_click() |> follow_redirect(conn)
 
     assert has_element?(plan, "#profile-skills", "Python")
+    settle(plan)
+  end
+
+  # The plan page interprets the goal, then tailors steps, in async tasks. Let both finish
+  # before the test ends, or they outlive it along with its Mox stub.
+  defp settle(view) do
+    render_async(view)
+    render_async(view)
   end
 end

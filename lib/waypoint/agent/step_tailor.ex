@@ -8,6 +8,8 @@ defmodule Waypoint.Agent.StepTailor do
   simply stays; nothing else depends on tailoring.
   """
 
+  import Waypoint.LLM.Schema
+
   alias Waypoint.Agent
   alias Waypoint.Agent.{Outcome, Text}
   alias Waypoint.Paths
@@ -30,27 +32,11 @@ defmodule Waypoint.Agent.StepTailor do
   Write to the developer as "you". Return exactly one entry per step id you were given.
   """
 
-  @schema %{
-    "type" => "object",
-    "properties" => %{
-      "steps" => %{
-        "type" => "array",
-        "items" => %{
-          "type" => "object",
-          "properties" => %{
-            "id" => %{"type" => "integer"},
-            "title" => %{"type" => "string"},
-            "body" => %{"type" => "string"},
-            "exercise" => %{"type" => "string"}
-          },
-          "required" => ["id", "title", "body", "exercise"],
-          "additionalProperties" => false
-        }
-      }
-    },
-    "required" => ["steps"],
-    "additionalProperties" => false
-  }
+  # The id comes first so each entry commits to its step before writing prose.
+  @schema object(
+            steps:
+              array(object(id: integer(), title: string(), body: string(), exercise: string()))
+          )
 
   @doc """
   Tailors up to `limit` upcoming steps that still have generic text. The result is the
@@ -63,13 +49,7 @@ defmodule Waypoint.Agent.StepTailor do
         Outcome.agent(0)
 
       steps ->
-        request = %{
-          system: @system,
-          prompt: prompt(profile, steps),
-          schema: @schema,
-          max_tokens: 8_000
-        }
-
+        request = request(profile, steps)
         ids = MapSet.new(steps, & &1.id)
 
         case Agent.call("tailor_steps", profile.id, request, &validate(&1, ids)) do
@@ -77,6 +57,12 @@ defmodule Waypoint.Agent.StepTailor do
           {:error, error} -> Outcome.fallback(0, error)
         end
     end
+  end
+
+  @doc "The LLM request that tailors `steps`."
+  @spec request(Profile.t(), [Paths.Step.t()]) :: Waypoint.LLM.request()
+  def request(%Profile{} = profile, steps) do
+    %{system: @system, prompt: prompt(profile, steps), schema: @schema, max_tokens: 8_000}
   end
 
   @doc "Steps that `tailor/3` would rewrite next."

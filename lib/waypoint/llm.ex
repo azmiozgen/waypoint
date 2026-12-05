@@ -15,7 +15,7 @@ defmodule Waypoint.LLM do
   @type request :: %{
           required(:system) => String.t(),
           required(:prompt) => String.t(),
-          required(:schema) => map(),
+          required(:schema) => Waypoint.LLM.Schema.t(),
           optional(:max_tokens) => pos_integer()
         }
 

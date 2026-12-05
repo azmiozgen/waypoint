@@ -8,6 +8,8 @@ defmodule Waypoint.Agent.GoalInterpreter do
   `Waypoint.Agent.GoalMatcher` interprets the goal offline instead.
   """
 
+  import Waypoint.LLM.Schema
+
   alias Waypoint.Agent
   alias Waypoint.Agent.{GoalMatcher, Outcome, Text}
   alias Waypoint.Profiles
@@ -34,27 +36,15 @@ defmodule Waypoint.Agent.GoalInterpreter do
   short sentences (under 250 characters).
   """
 
-  @schema %{
-    "type" => "object",
-    "properties" => %{
-      "summary" => %{"type" => "string"},
-      "requirements" => %{
-        "type" => "array",
-        "items" => %{
-          "type" => "object",
-          "properties" => %{
-            "skill" => %{"type" => "string"},
-            "level" => %{"type" => "integer", "enum" => [1, 2, 3, 4, 5]},
-            "why" => %{"type" => "string"}
-          },
-          "required" => ["skill", "level", "why"],
-          "additionalProperties" => false
-        }
-      }
-    },
-    "required" => ["summary", "requirements"],
-    "additionalProperties" => false
-  }
+  # Requirements come first, so the summary sums up the list rather than the list
+  # stretching to fit a summary. Each requirement names its skill before its reason.
+  @schema object(
+            requirements:
+              array(
+                object(skill: string(), level: integer_enum(Enum.to_list(1..5)), why: string())
+              ),
+            summary: string()
+          )
 
   @type result :: %{
           summary: String.t(),

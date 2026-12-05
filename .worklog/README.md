@@ -124,6 +124,17 @@ Decisions that shaped this solution, and why. Each has an ID (`D1`, `D2`, ...); 
 - **Commits:** `88b2946`
 - **Looking back:** _pending_
 
+### D11. Schema property order is part of the prompt
+
+- **When:** day 2 · **Area:** agent feature / resilience
+- **Context:** the first live run with a real key: goal interpretation worked, but step tailoring fell back with "no usable step". Replaying the request showed about half the answers were schema-valid stubs, `{"body": "", "exercise": "", "id": 163, "title": ""}`.
+- **Options considered:** retry on invalid output; raise effort; stronger prompt wording; drop the server-side fallback beta; fix the schema.
+- **Choice:** measure each before changing anything. Effort `medium` and "never leave a field empty" both failed 5/5. The fallback beta made no difference (5/8 vs 4/8 usable). The cause: small Elixir maps encode keys alphabetically, so the schema asked for `body` before `id`. Sent in the intended order (`id, title, body, exercise`) it was 10/10, then 8/8 through the app. `Waypoint.LLM.Schema` now builds schemas as `Jason.OrderedObject`s with every field declared once, in order.
+- **Why:** the order fields are generated in is the order the model thinks in; an answer that must start with prose before naming its subject degenerates. A retry would have hidden a ~50% failure rate behind doubled latency. Trade-off: the schema DSL is a tiny module to maintain.
+- **Agent's role:** found the stub in the activity log, replayed the request in small A/B batches, and rejected its own first two hypotheses (effort, fallback beta) on the numbers before finding the ordering cause.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._
