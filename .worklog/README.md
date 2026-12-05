@@ -38,7 +38,7 @@ git log --oneline -- .worklog/README.md
   recommended Elixir; I picked it. The agent installed OTP/Elixir from the official
   precompiled builds (checksums verified) because the official install script refuses
   Linux Mint, then generated the app with `mix phx.new --database sqlite3 --no-mailer`.
-- **Commits:** _pending_
+- **Commits:** `3c3b3c7`
 - **Looking back:** _pending_
 
 ### D2. Keep Phoenix's generated AGENTS.md and add a thin CLAUDE.md plus a format hook
@@ -58,7 +58,7 @@ git log --oneline -- .worklog/README.md
   `mix format` per edit costs about a second.
 - **Agent's role:** the agent proposed the split and wrote the hook; I tested it on a
   deliberately misformatted file before committing.
-- **Commits:** _pending_
+- **Commits:** `ea4b8ee`
 - **Looking back:** _pending_
 
 ### D3. A small curated catalog on top of the skill graph, plus graph-derived transfer
@@ -78,7 +78,7 @@ git log --oneline -- .worklog/README.md
   covers a handful of roles, not every goal.
 - **Agent's role:** the agent drafted the catalog; I checked the role requirements against
   my own sense of those jobs.
-- **Commits:** _pending_
+- **Commits:** `7ea086c`, `c36860c`, `326711d`
 - **Looking back:** _pending_
 
 ### D4. The deterministic planner owns the path; the LLM interprets and enriches
@@ -97,7 +97,7 @@ git log --oneline -- .worklog/README.md
   build and test.
 - **Agent's role:** the agent laid out the three options against the scoring rules; I
   chose the hybrid.
-- **Commits:** _pending_
+- **Commits:** `7ea086c`, `a1c8109`
 - **Looking back:** _pending_
 
 ### D5. The user's edits to the gap beat the catalog
@@ -118,7 +118,7 @@ git log --oneline -- .worklog/README.md
   so it's an informed choice.
 - **Agent's role:** the agent implemented the gap analysis and pointed out the
   remove-then-re-add loop in its tests; I picked "removal wins".
-- **Commits:** _pending_
+- **Commits:** `326711d`
 - **Looking back:** _pending_
 
 ### D6. Order steps as a spiral, not skill by skill
@@ -140,7 +140,7 @@ git log --oneline -- .worklog/README.md
 - **Agent's role:** the agent built the first version, printed a real path for a sample
   profile, spotted that the core skill came last, and proposed the spiral; I agreed after
   comparing both printed paths.
-- **Commits:** _pending_
+- **Commits:** `9633fe8`
 - **Looking back:** _pending_
 
 ### D7. Paths are versioned; a rebuild carries finished work and explains itself
@@ -159,7 +159,7 @@ git log --oneline -- .worklog/README.md
   versions accumulate (small rows, fine for this scale).
 - **Agent's role:** the agent wrote the context and tests for carry-over, unchanged
   rebuilds and tailored text surviving a rebuild.
-- **Commits:** _pending_
+- **Commits:** `9633fe8`
 - **Looking back:** _pending_
 
 ### D8. One LLM behaviour, raw HTTP via Req, supervised calls with a hard deadline
@@ -185,7 +185,7 @@ git log --oneline -- .worklog/README.md
 - **Agent's role:** the agent checked the current API shape against Anthropic's docs
   (structured output, refusal fallbacks, API version) and the installed Req 0.7's retry
   API before writing the adapter, then wrote tests for every error kind.
-- **Commits:** _pending_
+- **Commits:** `a1c8109`
 - **Looking back:** _pending_
 
 ### D9. One LiveView plan page; agent work runs with start_async, outages on a switch
@@ -207,7 +207,7 @@ git log --oneline -- .worklog/README.md
 - **Agent's role:** the agent built the views and tests, then rendered the pages in
   headless Chrome to check them. That review moved the gap above the path and found the
   offline-matching problem in D10.
-- **Commits:** _pending_
+- **Commits:** `88b2946`
 - **Looking back:** _pending_
 
 ### D10. Make the offline fallback good enough to demo
@@ -229,7 +229,7 @@ git log --oneline -- .worklog/README.md
 - **Agent's role:** the agent found the problem in its own screenshot, proposed the fix,
   and added regression tests (Elixir goal → Elixir template; "go deeper into SQL" →
   no role template).
-- **Commits:** _pending_
+- **Commits:** `88b2946`
 - **Looking back:** _pending_
 
 ## Anything else
