@@ -100,6 +100,27 @@ git log --oneline -- .worklog/README.md
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
+### D5. The user's edits to the gap beat the catalog
+
+- **When:** day 2
+- **Area:** data / gap analysis
+- **Context:** the gap is built from a goal (template or agent) plus prerequisites. Users
+  must be able to add and remove skills, but a removed skill can come back as a
+  prerequisite of another one (remove Docker, keep Kubernetes).
+- **Options considered:** always re-add prerequisites (strictly "correct"); refuse to
+  remove a skill something depends on; let the removal win and stop pulling it in.
+- **Choice:** removing a template or agent requirement only marks it `removed`, and
+  removed skills are excluded from prerequisite expansion. Hand-added requirements survive
+  a change of goal template.
+- **Why:** the developer knows things the catalog doesn't (they may learn Docker at work).
+  A tool that argues by quietly re-adding skills feels broken. Trade-off: a user can
+  produce a path with a missing foundation; the UI shows what each skill is required by,
+  so it's an informed choice.
+- **Agent's role:** the agent implemented the gap analysis and pointed out the
+  remove-then-re-add loop in its tests; I picked "removal wins".
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._

@@ -8,6 +8,8 @@ defmodule Waypoint.Skills.Skill do
   use Ecto.Schema
   import Ecto.Changeset
 
+  @type t :: %__MODULE__{}
+
   schema "skills" do
     field :name, :string
     field :custom, :boolean, default: false
