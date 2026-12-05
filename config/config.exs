@@ -57,6 +57,22 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# The LLM behind the agent features. `Waypoint.LLM.Anthropic` talks to the Claude API;
+# the API key and model are read at runtime (see runtime.exs).
+config :waypoint, :llm_adapter, Waypoint.LLM.Anthropic
+
+config :waypoint, Waypoint.LLM.Anthropic,
+  model: "claude-opus-5-5",
+  effort: "low",
+  receive_timeout: 45_000,
+  max_retries: 2
+
+# Hard deadline for one agent call, retries included. Simulated outages (the fault
+# injector in the UI) use a short deadline so a demo never waits a full minute.
+config :waypoint, Waypoint.Agent,
+  deadline_ms: 90_000,
+  simulated_outage_deadline_ms: 4_000
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

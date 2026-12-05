@@ -162,6 +162,32 @@ git log --oneline -- .worklog/README.md
 - **Commits:** _pending_
 - **Looking back:** _pending_
 
+### D8. One LLM behaviour, raw HTTP via Req, supervised calls with a hard deadline
+
+- **When:** day 2
+- **Area:** agent feature / resilience
+- **Context:** Elixir has no official Anthropic SDK. Judges test how the agent feature
+  behaves when a call fails, so failures must be caught, classified and visible.
+- **Options considered:** a community Elixir SDK; LangChain for Elixir; a small adapter
+  over Req (already the Phoenix-recommended HTTP client) behind a `Waypoint.LLM`
+  behaviour.
+- **Choice:** `Waypoint.LLM.Anthropic` posts to the Messages API with structured JSON
+  output, `fallbacks: "default"` for refusals, and Req retries on 408/429/5xx/529
+  (`retry-after` honoured). Every failure becomes a typed `Waypoint.LLM.Error` (timeout,
+  rate limited, overloaded, refused, truncated, invalid output, no key...).
+  `Waypoint.Agent.call/4` runs the request in a `Task.Supervisor` task with a hard
+  deadline, validates the data, logs an `agent_runs` row and broadcasts it. A fault
+  injector (`Waypoint.LLM.Faults`) simulates hangs, 529s and malformed JSON on demand.
+  Model `claude-opus-5-5` at `low` effort, both overridable by env.
+- **Why:** few dependencies I'd have to trust blind; the behaviour makes Mox tests
+  trivial; tasks make hangs and crashes harmless. Trade-off: I own the request format,
+  pinned to an API version.
+- **Agent's role:** the agent checked the current API shape against Anthropic's docs
+  (structured output, refusal fallbacks, API version) and the installed Req 0.7's retry
+  API before writing the adapter, then wrote tests for every error kind.
+- **Commits:** _pending_
+- **Looking back:** _pending_
+
 ## Anything else
 
 _Known limitations and shortcuts go here at the end._

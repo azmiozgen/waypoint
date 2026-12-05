@@ -30,3 +30,13 @@ config :phoenix_live_view,
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+# Agent features talk to a Mox mock; the Anthropic adapter's own tests stub HTTP with
+# Req.Test, so no test ever reaches the network.
+config :waypoint, :llm_adapter, Waypoint.LLM.Mock
+
+config :waypoint, Waypoint.LLM.Anthropic,
+  api_key: "test-key",
+  req_options: [plug: {Req.Test, Waypoint.LLM.Anthropic}, retry: false]
+
+config :waypoint, Waypoint.Agent, deadline_ms: 300, simulated_outage_deadline_ms: 50
